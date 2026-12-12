@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAI 智研 · 研序 — AI 科研与办公协同工作台</title>
+  <style>
+    :root {
+      --primary: #1890FF;
+      --primary-hover: #40A9FF;
+      --primary-active: #096DD9;
+      --primary-soft: #E6F4FF;
+      --primary-border: #91CAFF;
+      --success: #16A34A;
+      --success-soft: #DCFCE7;
+      --warning: #D97706;
+      --warning-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+
+      --bg-app: #F4F6F9;
+      --bg-sidebar: #F6F8FA;
+      --bg-stage: #FFFFFF;
+      --bg-workspace: #F9FAFC;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #EDF2F7;
+      --bg-seg-track: #E6ECF2;
+      --bg-seg-thumb: #FFFFFF;
+      --bg-user-bubble: #EFF6FF;
+
+      --border-hairline: #E5EAF0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-faint: #94A3B8;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 16px 36px -8px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+      --shadow-seg: 0 1px 3px rgba(15, 23, 42, 0.10);
+      --fade-mask: linear-gradient(90deg, rgba(249,250,252,0) 0%, #EDF2F7 24%, #EDF2F7 100%);
+    }
+
+    [data-theme="dark"] {
+      --primary: #1890FF;
+      --primary-hover: #40A9FF;
+      --primary-active: #096DD9;
+      --primary-soft: rgba(24, 144, 255, 0.16);
+      --primary-border: rgba(64, 169, 255, 0.38);
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+
+      --bg-app: #090D16;
+      --bg-sidebar: #0D131F;
+      --bg-stage: #111827;
+      --bg-workspace: #141C2B;
+      --bg-elevated: #1A2436;
+      --bg-subtle: #1E293B;
+      --bg-hover: #243247;
+      --bg-seg-track: #0A0F1A;
+      --bg-seg-thumb: #1F2B3E;
+      --bg-user-bubble: rgba(24, 144, 255, 0.18);
+
+      --border-hairline: #1E293B;
+      --border-strong: #334155;
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-faint: #64748B;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 42px -8px rgba(0, 0, 0, 0.65);
+      --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.45);
+      --fade-mask: linear-gradient(90deg, rgba(20,28,43,0) 0%, #243247 24%, #243247 100%);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 13px; line-height: 1.5; color: var(--text-primary); background: var(--bg-app);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font-family: inherit; font-size: 13px; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; padding: 0; }
+    a { color: var(--primary); text-decoration: none; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+    #app { width: 100%; height: 100%; display: flex; flex-direction: column; position: relative; }
+
+    /* Reusable Atoms */
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); transition: background .15s, color .15s; flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .icon-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    .btn-primary {
+      height: 34px; padding: 0 14px; border-radius: 9px; background: var(--primary); color: #FFF;
+      font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 2px 6px rgba(24, 144, 255, 0.24); transition: background .15s, transform .1s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { background: var(--primary-active); transform: translateY(0.5px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+    .btn-ghost {
+      height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated); color: var(--text-secondary); font-size: 12.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
+    }
+    .btn-ghost:hover { border-color: var(--primary-border); color: var(--primary); background: var(--primary-soft); }
+
+    /* Cold-gray recessed segmented control */
+    .seg-track {
+      display: inline-flex; align-items: center; padding: 3px; border-radius: 10px;
+      background: var(--bg-seg-track); gap: 2px; height: 36px;
+    }
+    .seg-track.sm { height: 28px; border-radius: 8px; padding: 2px; }
+    .seg-btn {
+      height: 100%; padding: 0 12px; border-radius: 7px; font-size: 12.5px; font-weight: 500;
+      color: var(--text-secondary); display: inline-flex; align-items: center; gap: 5px; transition: all .16s;
+      white-space: nowrap;
+    }
+    .seg-track.sm .seg-btn { padding: 0 9px; font-size: 12px; border-radius: 6px; }
+    .seg-btn.active {
+      background: var(--bg-seg-thumb); color: var(--primary); box-shadow: var(--shadow-seg); font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px;
+      border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-amber { background: var(--warning-soft); color: var(--warning); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+
+    /* ================= VIEW A: PROJECT OVERVIEW HUB ================= */
+    .hub-shell { display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--bg-app); }
+    .hub-topbar {
+      height: 52px; padding: 0 20px; background: var(--bg-stage); border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .hub-body { display: flex; flex: 1; min-height: 0; }
+    .hub-nav {
+      width: 244px; background: var(--bg-sidebar); border-right: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 14px 10px 10px; flex-shrink: 0;
+    }
+    .nav-sec-title {
+      font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 6px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-item {
+      width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center;
+      justify-content: space-between; color: var(--text-secondary); font-size: 13px; margin-bottom: 2px; transition: all .14s;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .hub-main { flex: 1; overflow-y: auto; padding: 24px 32px; }
+    .hub-container { max-width: 1240px; margin: 0 auto; }
+    .hub-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .hub-title-row { display: flex; align-items: center; gap: 10px; }
+    .hub-title { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+
+    .hub-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ctrl-36 {
+      height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated); display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12.5px; color: var(--text-secondary); transition: all .15s;
+    }
+    .ctrl-36:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .ctrl-36.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .search-box {
+      height: 36px; width: 248px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated); display: flex; align-items: center; gap: 7px; transition: border-color .15s;
+    }
+    .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .search-box input { border: none; outline: none; background: transparent; width: 100%; font-size: 12.5px; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    .proj-card {
+      background: var(--bg-elevated); border: 1px solid var(--border-hairline); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; min-height: 164px;
+      box-shadow: var(--shadow-sm); transition: transform .18s, border-color .18s, box-shadow .18s; cursor: pointer; position: relative;
+    }
+    .proj-card:hover { transform: translateY(-2px); border-color: var(--primary-border); box-shadow: var(--shadow-md); }
+    .proj-card-title { font-size: 15.5px; font-weight: 600; color: var(--text-primary); margin: 8px 0 6px; line-height: 1.4; }
+    .proj-card-desc { font-size: 12.5px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 14px; }
+    .proj-card-foot {
+      padding-top: 11px; border-top: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted);
+    }
+
+    /* ================= VIEW B: 3-COLUMN STUDIO ================= */
+    .studio-shell { display: flex; width: 100%; height: 100%; background: var(--bg-stage); }
+
+    /* Left Sidebar */
+    .st-left {
+      width: 256px; background: var(--bg-sidebar); border-right: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: width .18s ease;
+    }
+    .st-left.collapsed { width: 60px; }
+    .st-bar-48 {
+      height: 48px; padding: 0 12px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .brand-logo-btn { display: inline-flex; align-items: center; padding: 3px 4px; border-radius: 7px; transition: opacity .15s; }
+    .brand-logo-btn:hover { opacity: 0.86; }
+    .brand-logo-img { height: 26px; width: auto; display: block; }
+
+    .proj-pill-wrap { padding: 10px 10px 6px; }
+    .proj-pill {
+      width: 100%; height: 36px; padding: 0 8px 0 10px; border-radius: 9px; background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline); display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+    .proj-pill-btn {
+      display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; text-align: left;
+      font-size: 12.5px; font-weight: 600; color: var(--text-primary);
+    }
+    .proj-pill-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .new-chat-row { padding: 4px 10px 8px; display: flex; align-items: center; gap: 6px; }
+    .new-chat-btn {
+      flex: 1; height: 34px; padding: 0 11px; border-radius: 9px; background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline); display: flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 600; color: var(--text-primary); transition: all .15s;
+    }
+    .new-chat-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .st-nav-scroll { flex: 1; overflow-y: auto; padding: 4px 8px 12px; }
+    .space-hdr {
+      padding: 8px 8px 4px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+    }
+    .space-hdr-left { display: inline-flex; align-items: center; gap: 5px; }
+    .sess-folder {
+      width: 100%; height: 30px; padding: 0 8px; border-radius: 7px; display: flex; align-items: center;
+      gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--text-secondary);
+    }
+    .sess-folder:hover { background: var(--bg-hover); }
+    .sess-row {
+      position: relative; width: 100%; height: 34px; padding: 0 8px 0 22px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12.5px; color: var(--text-secondary); cursor: pointer; margin-bottom: 2px; transition: background .14s;
+    }
+    .sess-row:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .sess-row.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .sess-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+    .sess-time { font-size: 12px; color: var(--text-faint); flex-shrink: 0; }
+    .sess-more { display: none; width: 24px; height: 24px; border-radius: 6px; align-items: center; justify-content: center; color: var(--text-secondary); }
+    .sess-more:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .sess-row:hover .sess-time { display: none; }
+    .sess-row:hover .sess-more { display: inline-flex; }
+
+    .status-dock {
+      height: 48px; padding: 0 10px; border-top: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .avatar-ad {
+      width: 28px; height: 28px; border-radius: 999px; background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #FFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .avatar-ad::after {
+      content: ""; position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px;
+      border-radius: 50%; background: #22C55E; border: 1.5px solid var(--bg-sidebar);
+    }
+
+    /* Center Stage */
+    .st-center { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-stage); position: relative; }
+    .chat-top-title {
+      font-size: 14px; font-weight: 600; color: var(--text-primary); padding: 4px 8px; border-radius: 7px;
+      display: inline-flex; align-items: center; gap: 7px; max-width: 460px;
+    }
+    .chat-top-title:hover { background: var(--bg-hover); }
+    .chat-top-title span.t-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .incognito-bar {
+      height: 32px; background: var(--warning-soft); color: var(--warning); font-size: 12px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center; gap: 10px; border-bottom: 1px solid var(--border-hairline);
+    }
+    .inchat-search-bar {
+      height: 38px; padding: 0 18px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 22px 24px 16px; }
+    .chat-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+    /* Empty Cold-Start Hero */
+    .empty-hero {
+      max-width: 760px; margin: 9vh auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px;
+    }
+    .empty-hero-logo { height: 42px; width: auto; margin-bottom: 20px; }
+    .empty-hero-title { font-size: 21px; font-weight: 600; color: var(--text-primary); margin: 0 0 22px; letter-spacing: -0.01em; }
+    .capsule-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .scene-capsule {
+      height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated); color: var(--text-secondary); font-size: 13px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 7px; box-shadow: var(--shadow-sm); transition: all .16s;
+    }
+    .scene-capsule:hover, .scene-capsule.active {
+      border-color: var(--primary); color: var(--primary); background: var(--primary-soft); transform: translateY(-1px);
+    }
+
+    /* Workspace Linked Assets Card in Stream */
+    .ws-overview-card {
+      border: 1px solid var(--border-hairline); border-radius: 14px; background: var(--bg-workspace);
+      padding: 14px 16px; box-shadow: var(--shadow-sm);
+    }
+    .ws-ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; gap: 8px; }
+    .ws-ov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    @media (max-width: 720px) { .ws-ov-grid { grid-template-columns: 1fr; } }
+    .ws-ov-item {
+      background: var(--bg-elevated); border: 1px solid var(--border-hairline); border-radius: 10px;
+      padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .ws-ov-item:hover { border-color: var(--primary-border); }
+
+    /* Messages */
+    .msg-user-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .msg-user-bubble {
+      max-width: 78%; background: var(--bg-user-bubble); border: 1px solid var(--primary-border);
+      color: var(--text-primary); padding: 11px 15px; border-radius: 14px 14px 4px 14px;
+      font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+    }
+    .ref-chip-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .ref-chip {
+      height: 24px; padding: 0 9px; border-radius: 7px; background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline); font-size: 12px; color: var(--primary); font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; transition: all .14s;
+    }
+    .ref-chip:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .msg-ai-wrap { display: flex; flex-direction: column; gap: 8px; padding: 2px 0; }
+    .thought-toggle {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-muted);
+      padding: 3px 8px; border-radius: 6px; width: fit-content; background: var(--bg-subtle);
+    }
+    .thought-toggle:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .thought-box {
+      border-left: 2px solid var(--primary-border); padding: 6px 12px; margin: 2px 0 4px 6px;
+      font-size: 12.5px; color: var(--text-muted); background: var(--bg-workspace); border-radius: 0 8px 8px 0;
+    }
+    .ai-prose { font-size: 14px; line-height: 1.72; color: var(--text-primary); }
+    .ai-prose p { margin: 0 0 10px; }
+    .ai-prose ul, .ai-prose ol { margin: 4px 0 12px; padding-left: 20px; }
+    .ai-prose li { margin-bottom: 5px; }
+    .ai-table {
+      width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-size: 12.5px;
+      border: 1px solid var(--border-hairline); border-radius: 10px; overflow: hidden;
+    }
+    .ai-table th { background: var(--bg-subtle); text-align: left; padding: 8px 11px; font-weight: 600; border-bottom: 1px solid var(--border-hairline); }
+    .ai-table td { padding: 8px 11px; border-bottom: 1px solid var(--border-hairline); color: var(--text-secondary); vertical-align: top; }
+    .code-card {
+      border: 1px solid var(--border-hairline); border-radius: 10px; overflow: hidden; margin: 10px 0; background: var(--bg-workspace);
+    }
+    .code-head {
+      height: 32px; padding: 0 12px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted);
+    }
+    .code-pre { margin: 0; padding: 11px 13px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; overflow-x: auto; line-height: 1.55; }
+
+    .ai-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 4px;
+      font-size: 12px; color: var(--text-faint); min-height: 28px;
+    }
+    .ai-foot-left { display: flex; align-items: center; gap: 4px; }
+    .ai-hover-ops { display: inline-flex; align-items: center; gap: 3px; opacity: 0; transition: opacity .15s; }
+    .msg-ai-wrap:hover .ai-hover-ops { opacity: 1; }
+    .mini-act {
+      height: 24px; padding: 0 7px; border-radius: 6px; font-size: 12px; color: var(--text-muted);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mini-act:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* ================= WIDE COMPOSER & COLLAPSIBLE 5-ITEM STAGING TRAY ================= */
+    .composer-outer { padding: 6px 24px 16px; flex-shrink: 0; background: var(--bg-stage); }
+    .composer-wrap { max-width: 900px; margin: 0 auto; position: relative; }
+
+    /* Prompt recommendation popover above composer */
+    .scene-suggest-card {
+      margin-bottom: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--primary-border);
+      background: var(--bg-elevated); box-shadow: var(--shadow-md);
+    }
+
+    /* Integrated Staging Queue Drawer (待发布问题 X/5) */
+    .stage-tray {
+      border: 1px solid var(--border-hairline); border-bottom: none; border-radius: 14px 14px 0 0;
+      background: var(--bg-workspace); overflow: hidden; transition: box-shadow .25s, border-color .25s;
+    }
+    .stage-tray.pulse {
+      border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .stage-head {
+      min-height: 36px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; cursor: pointer; user-select: none; background: var(--bg-subtle);
+    }
+    .stage-head:hover { background: var(--bg-hover); }
+    .stage-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .stage-slots { display: inline-flex; align-items: center; gap: 3px; }
+    .slot-pip { width: 11px; height: 5px; border-radius: 3px; background: var(--border-strong); transition: background .2s; }
+    .slot-pip.filled { background: var(--primary); }
+    .stage-collapsed-preview {
+      font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    }
+    .stage-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .stage-list { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border-hairline); }
+    .stage-item {
+      background: var(--bg-elevated); border: 1px solid var(--border-hairline); border-radius: 9px;
+      padding: 7px 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      transition: border-color .14s;
+    }
+    .stage-item:hover { border-color: var(--primary-border); }
+    .stage-num {
+      font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft);
+      height: 20px; padding: 0 6px; border-radius: 5px; display: inline-flex; align-items: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .stage-body { flex: 1; min-width: 0; }
+    .stage-text { font-size: 12.5px; color: var(--text-primary); line-height: 1.5; word-break: break-word; }
+    .stage-text.clamped { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stage-text.expanded { white-space: pre-wrap; }
+    .stage-item-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .stage-hover-tools { display: inline-flex; align-items: center; gap: 2px; opacity: 0; transition: opacity .14s; }
+    .stage-item:hover .stage-hover-tools { opacity: 1; }
+    .publish-btn {
+      height: 26px; padding: 0 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px; transition: all .15s;
+    }
+    .publish-btn.ready { background: var(--primary); color: #FFF; }
+    .publish-btn.ready:hover { background: var(--primary-hover); }
+    .publish-btn.waiting { background: var(--bg-subtle); color: var(--text-faint); cursor: not-allowed; }
+
+    /* Main Composer Box */
+    .composer-box {
+      border: 1px solid var(--border-strong); border-radius: 16px; background: var(--bg-elevated);
+      box-shadow: var(--shadow-md); transition: border-color .16s, box-shadow .16s;
+    }
+    .composer-box.has-tray { border-top-left-radius: 0; border-top-right-radius: 0; }
+    .composer-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-md); }
+
+    .comp-ctx-bar {
+      height: 32px; padding: 0 12px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted);
+    }
+    .comp-attach-bar {
+      padding: 7px 12px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-workspace);
+    }
+    .attach-scroll { display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1; }
+    .attach-pill {
+      height: 26px; padding: 0 8px; border-radius: 7px; background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; flex-shrink: 0;
+    }
+
+    .comp-textarea {
+      width: 100%; min-height: 58px; max-height: 180px; padding: 11px 14px 6px; border: none; outline: none;
+      resize: none; background: transparent; font-size: 13.5px; line-height: 1.55; color: var(--text-primary); display: block;
+    }
+    .comp-foot {
+      height: 42px; padding: 0 10px 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .comp-foot-left, .comp-foot-right { display: flex; align-items: center; gap: 6px; }
+    .pill-ctrl {
+      height: 28px; padding: 0 10px; border-radius: 999px; background: var(--bg-subtle);
+      color: var(--text-secondary); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-ctrl:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .send-circle {
+      width: 32px; height: 32px; border-radius: 999px; background: var(--primary); color: #FFF;
+      display: inline-flex; align-items: center; justify-content: center; transition: all .15s;
+      box-shadow: 0 2px 6px rgba(24, 144, 255, 0.28);
+    }
+    .send-circle:hover { background: var(--primary-hover); }
+    .send-circle.queue-mode { width: auto; padding: 0 11px; font-size: 12px; font-weight: 600; gap: 5px; }
+    .send-circle:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+
+    /* ================= RIGHT SPLIT-PANE WORKSPACE ================= */
+    .st-right {
+      width: 336px; background: var(--bg-workspace); border-left: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: width .18s ease;
+    }
+    .st-right.wide { width: 468px; }
+    .st-right.hidden { display: none; }
+
+    .ws-tabs-bar {
+      height: 48px; padding: 0 8px 0 10px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
+    }
+    .ws-tabs-scroll { display: flex; align-items: center; gap: 4px; overflow-x: auto; flex: 1; min-width: 0; }
+    .ws-tab {
+      height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
+    }
+    .ws-tab:hover { background: var(--bg-hover); }
+    .ws-tab.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+
+    .ws-split-body { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+    .ws-pane-top { display: flex; flex-direction: column; min-height: 120px; overflow: hidden; }
+    .ws-pane-bot { display: flex; flex-direction: column; min-height: 110px; overflow: hidden; flex: 1; }
+
+    .ws-splitter {
+      height: 10px; background: var(--bg-subtle); border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline); cursor: row-resize; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; user-select: none; transition: background .15s;
+    }
+    .ws-splitter:hover, .ws-splitter.dragging { background: var(--primary-soft); }
+    .ws-splitter-bar { width: 32px; height: 3px; border-radius: 99px; background: var(--border-strong); }
+    .ws-splitter:hover .ws-splitter-bar { background: var(--primary); }
+
+    .pane-hdr {
+      height: 36px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .pane-subbar { padding: 2px 12px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .file-list-scroll { flex: 1; overflow-y: auto; padding: 0 8px 10px; }
+
+    .file-row {
+      position: relative; height: 36px; padding: 0 8px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; margin-bottom: 2px;
+    }
+    .file-row:hover { background: var(--bg-hover); }
+    .file-row.highlight { background: var(--primary-soft); outline: 1.5px solid var(--primary); }
+    .file-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .file-name { font-size: 12.5px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-meta { font-size: 12px; color: var(--text-faint); flex-shrink: 0; }
+    .file-hover-actions {
+      position: absolute; right: 6px; top: 3px; bottom: 3px; padding-left: 22px;
+      background: var(--fade-mask); display: none; align-items: center; gap: 4px;
+    }
+    .file-row:hover .file-hover-actions { display: flex; }
+    .f-act {
+      height: 24px; padding: 0 7px; border-radius: 6px; background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline); font-size: 12px; font-weight: 500; color: var(--text-secondary);
+    }
+    .f-act:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .f-act.del:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+
+    /* Tree guides for Read-Only Cloud Raw Data */
+    .tree-indent { padding-left: 14px; margin-left: 11px; border-left: 1px dashed var(--border-strong); }
+
+    /* Preview Pane inside Right Panel */
+    .preview-pane { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 12px; overflow-y: auto; }
+
+    /* Popovers, Modals, Toasts */
+    .popover {
+      position: fixed; z-index: 90; background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+      border-radius: 12px; box-shadow: var(--shadow-lg); padding: 6px; min-width: 190px;
+    }
+    .pop-item {
+      width: 100%; height: 33px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-secondary); text-align: left;
+    }
+    .pop-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .pop-item.danger { color: var(--danger); }
+    .pop-item.danger:hover { background: var(--danger-soft); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card {
+      width: 100%; max-width: 480px; background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+      border-radius: 16px; box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal-card.wide { max-width: 780px; }
+    .modal-hdr {
+      height: 50px; padding: 0 18px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600;
+    }
+    .modal-body { padding: 18px; max-height: 72vh; overflow-y: auto; }
+    .modal-ftr {
+      padding: 12px 18px; border-top: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+    }
+    .form-input {
+      width: 100%; height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--bg-stage); font-size: 13px; outline: none;
+    }
+    .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+    .toast-stack { position: fixed; top: 16px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast-item {
+      background: var(--bg-elevated); border: 1px solid var(--primary-border); color: var(--text-primary);
+      padding: 9px 14px; border-radius: 10px; box-shadow: var(--shadow-md); font-size: 12.5px; font-weight: 500;
+      display: flex; align-items: center; gap: 8px;
+    }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); display: inline-block; animation: pulseDot 1.1s infinite; }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<div id="popover-root"></div>
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-stack"></div>
+<input type="file" id="hidden-file-input" multiple style="display:none" />
+
+<script>
+const LOGO_URI = "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iX+WbvuWxgl8yIiBkYXRhLW5hbWU9IuWbvuWxgiAyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzA5LjcyIDU3OC4xIj4KICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLmNscy0xIHsKICAgICAgICBzdHJva2U6ICMwNjVlZmY7CiAgICAgIH0KCiAgICAgIC5jbHMtMSwgLmNscy0yLCAuY2xzLTMgewogICAgICAgIGZpbGw6IG5vbmU7CiAgICAgICAgc3Ryb2tlLW1pdGVybGltaXQ6IDEwOwogICAgICAgIHN0cm9rZS13aWR0aDogMzMuMjNweDsKICAgICAgfQoKICAgICAgLmNscy0yIHsKICAgICAgICBzdHJva2U6ICMwN2QzZjc7CiAgICAgIH0KCiAgICAgIC5jbHMtMyB7CiAgICAgICAgc3Ryb2tlOiAjMGE1YWY4OwogICAgICB9CgogICAgICAuY2xzLTQgewogICAgICAgIGZpbGw6ICNlODliMWY7CiAgICAgIH0KCiAgICAgIC5jbHMtNSB7CiAgICAgICAgbGV0dGVyLXNwYWNpbmc6IC0uMDllbTsKICAgICAgfQoKICAgICAgLmNscy02IHsKICAgICAgICBsZXR0ZXItc3BhY2luZzogLS4wMmVtOwogICAgICB9CgogICAgICAuY2xzLTcgewogICAgICAgIGxldHRlci1zcGFjaW5nOiAtLjAxZW07CiAgICAgIH0KCiAgICAgIC5jbHMtOCB7CiAgICAgICAgbGV0dGVyLXNwYWNpbmc6IC0uMDRlbTsKICAgICAgfQoKICAgICAgLmNscy05IHsKICAgICAgICBsZXR0ZXItc3BhY2luZzogLS4wM2VtOwogICAgICB9CgogICAgICAuY2xzLTEwIHsKICAgICAgICBmb250LWZhbWlseTogU291cmNlSGFuU2Fuc1NDLU1lZGl1bS1HQnBjLUVVQy1ILCAnU291cmNlIEhhbiBTYW5zIFNDJzsKICAgICAgICBmb250LXNpemU6IDMwMHB4OwogICAgICAgIGZvbnQtd2VpZ2h0OiA1MDA7CiAgICAgIH0KCiAgICAgIC5jbHMtMTAsIC5jbHMtMTEgewogICAgICAgIGZpbGw6ICMzNzQwNDQ7CiAgICAgIH0KCiAgICAgIC5jbHMtMTIgewogICAgICAgIGxldHRlci1zcGFjaW5nOiAtLjAzZW07CiAgICAgIH0KCiAgICAgIC5jbHMtMTEgewogICAgICAgIGZvbnQtZmFtaWx5OiAnSGFybW9ueU9TX1NhbnNfTWVkaXVtJywgJ0hhcm1vbnlPUyBTYW5zJzsKICAgICAgICBmb250LXNpemU6IDExNS44cHg7CiAgICAgIH0KCiAgICAgIC5jbHMtMTMgewogICAgICAgIGZpbGw6ICMyZDZlOTM7CiAgICAgIH0KCiAgICAgIC5jbHMtMTQgewogICAgICAgIGxldHRlci1zcGFjaW5nOiAuMDFlbTsKICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CiAgPGcgaWQ9Il/lm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj4KICAgIDxnPgogICAgICA8Zz4KICAgICAgICA8cmVjdCBjbGFzcz0iY2xzLTEzIiB4PSIwIiB5PSIxNi42NCIgd2lkdGg9IjYxLjY4IiBoZWlnaHQ9IjQ3My40NiIvPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMTMiIGQ9Ik0xMTUuOTUsNzkuNjVjMzUuOTYsMCw2NS4yMSwyOS4yNSw2NS4yMSw2NS4yMXYxMi45YzAsMzUuOTYtMjkuMjUsNjUuMjEtNjUuMjEsNjUuMjFoLTUyLjkzVjc5LjY1aDUyLjkzTTExNS45NSwxNi42NEgwdjI2OS4zNmgxMTUuOTVjNzAuODIsMCwxMjguMjMtNTcuNDEsMTI4LjIzLTEyOC4yM3YtMTIuOWMwLTcwLjgyLTU3LjQxLTEyOC4yMy0xMjguMjMtMTI4LjIzaDBaIi8+CiAgICAgIDwvZz4KICAgICAgPHBvbHlnb24gY2xhc3M9ImNscy0xMyIgcG9pbnRzPSI0NDQuNTEgNTIuNzQgNDEzLjY3IDEzMS4xNyAyNzIuNTQgNDkwLjA5IDIxMC44NiA0OTAuMDkgMzgyLjgzIDUyLjc0IDM5Ny4wMyAxNi42MyA0MzAuMzEgMTYuNjMgNDQ0LjUxIDUyLjc0Ii8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMTMiIGQ9Ik00OTEuNDgsMjg2LjQzbC0xMy42Niw3Ljg5LTY0LjE1LTE2My4xNC0zMC44NC03OC40MywxNC4yLTM2LjExaDMzLjI4bDE0LjIsMzYuMTEsNzYuOSwxOTUuNTdjLTMuMywzLjg1LTUuOTYsOC4yMS03LjkyLDEyLjk3LTQuMzYsMTAuNTgtMTIuMSwxOS40Mi0yMi4wMSwyNS4xNFoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xMyIgZD0iTTYxNi40OCw0OTAuMWgtNjEuNjhsLTU3LjIyLTE0NS41MmMuMTUtLjA5LjMtLjE3LjQ1LS4yNmwxNy4zNC0xMC4wMmM3LjkyLTQuNTcsMTYuODYtNi45NCwyNS45LTYuOTQsMy4wMiwwLDYuMDUuMjcsOS4wNi44Ljg3LjE1LDEuNzUuMjksMi42My4zOWw2My41MiwxNjEuNTVaIi8+CiAgICAgIDxnPgogICAgICAgIDx0ZXh0IGNsYXNzPSJjbHMtMTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwNC44OCAyNjQpIj48dHNwYW4geD0iMCIgeT0iMCI+56CU5bqPPC90c3Bhbj48L3RleHQ+CiAgICAgICAgPHRleHQgY2xhc3M9ImNscy0xMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTEzIDQ3OS4xMSkiPjx0c3BhbiBjbGFzcz0iY2xzLTciIHg9IjAiIHk9IjAiPlI8L3RzcGFuPjx0c3BhbiBjbGFzcz0iY2xzLTE0IiB4PSI3NC40NiIgeT0iMCI+ZTwvdHNwYW4+PHRzcGFuIHg9IjEzOS40MyIgeT0iMCI+c2VhPC90c3Bhbj48dHNwYW4gY2xhc3M9ImNscy0xMiIgeD0iMzIwLjE5IiB5PSIwIj5yPC90c3Bhbj48dHNwYW4geD0iMzYxLjc3IiB5PSIwIj5jaDwvdHNwYW4+PHRzcGFuIGNsYXNzPSJjbHMtOSIgeD0iNDg3LjMiIHk9IjAiPiA8L3RzcGFuPjx0c3BhbiBjbGFzcz0iY2xzLTUiIHg9IjUxNS4wOSIgeT0iMCI+VDwvdHNwYW4+PHRzcGFuIGNsYXNzPSJjbHMtOCIgeD0iNTcxLjcyIiB5PSIwIj5yPC90c3Bhbj48dHNwYW4geD0iNjEyLjI1IiB5PSIwIj5hYzwvdHNwYW4+PHRzcGFuIGNsYXNzPSJjbHMtNiIgeD0iNzMzLjYxIiB5PSIwIj5rPC90c3Bhbj48L3RleHQ+CiAgICAgIDwvZz4KICAgICAgPGxpbmUgY2xhc3M9ImNscy0zIiB4MT0iNjYzLjc5IiB5MT0iMzM0Ljk2IiB4Mj0iODMzLjAzIiB5Mj0iMzM0Ljk2Ii8+CiAgICAgIDxsaW5lIGNsYXNzPSJjbHMtMyIgeDE9IjY2Ny4yMiIgeTE9IjE2OSIgeDI9IjgzNi40NiIgeTI9IjE2OSIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik04MzYuNDYsNy45MWMwLDgwLjcxLTE3Ni4xLDgwLjcxLTE3Ni4xLDE2MS40MywwLDgwLjcyLDE3Ni4xLDgwLjcyLDE3Ni4xLDE2MS40MywwLDgwLjcyLTE3Ni4xLDgwLjcyLTE3Ni4xLDE2MS40NCIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik02NjAuMzYsNy45MWMwLDgwLjcxLDE3Ni4xLDgwLjcxLDE3Ni4xLDE2MS40MywwLDgwLjcyLTE3Ni4xLDgwLjcyLTE3Ni4xLDE2MS40MywwLDgwLjcyLDE3Ni4xLDgwLjcyLDE3Ni4xLDE2MS40NCIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTQiIGQ9Ik00MjUuMywzODcuMzRjLTEyLjU3LDAtMjQuMjgtNi43Ni0zMC41Ny0xNy42NC00LjcxLTguMTYtNS45Ni0xNy42Ni0zLjUyLTI2Ljc2LDIuNDQtOS4xLDguMjctMTYuNywxNi40My0yMS40MSw1LjM2LTMuMDksMTEuNDUtNC43MywxNy42MS00LjczLDYuNTksMCwxMy4wNSwxLjg2LDE4LjY5LDUuMzgsMy4wOCwxLjkyLDYuNTgsMi44OSwxMC4wOSwyLjg5LDMuMjksMCw2LjU4LS44NSw5LjUzLTIuNTVsNTUuMDgtMzEuOGM1LjIzLTMuMDIsOC43Mi04LjM0LDkuNDEtMTQuMzUsMS4xMS05Ljc2LDYuNy0xOC4yMSwxNS4zMy0yMy4xOSw0LjctMi43MSwxMC4wNC00LjE1LDE1LjQ0LTQuMTUsMTEuMDMsMCwyMS4zLDUuOTMsMjYuODEsMTUuNDcsNC4xMyw3LjE1LDUuMjMsMTUuNDksMy4wOSwyMy40Ny0yLjE0LDcuOTgtNy4yNiwxNC42NS0xNC40MSwxOC43OC00LjcsMi43MS0xMC4wNCw0LjE1LTE1LjQ0LDQuMTUtNS4wMiwwLTkuNzktMS4xNC0xNC4xOC0zLjQtMi43NC0xLjQtNS43Mi0yLjEtOC43LTIuMS0zLjI5LDAtNi41OC44NS05LjUzLDIuNTVsLTU2LjYxLDMyLjY4Yy01LjM0LDMuMDgtOC44Niw4LjU2LTkuNDQsMTQuNy0xLjA4LDExLjM4LTcuNjIsMjEuNTgtMTcuNDgsMjcuMjctNS4zNiwzLjA5LTExLjQ1LDQuNzMtMTcuNjEsNC43M1oiLz4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPg==";
+
+/* Unified 100% Linear Vector Icons (Zero Emojis) */
+const IC = {
+  folder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>',
+  grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  archive: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>',
+  plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+  moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  sidebar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
+  panelRight: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>',
+  dots: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
+  chevDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>',
+  chevRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+  chevUp: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>',
+  send: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
+  shield: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>',
+  mic: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>',
+  link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  db: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>',
+  upload: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>',
+  expand: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+  copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  info: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  edit: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+  trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  flask: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6.2L4.8 18.5A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.5L14 9.2V3"/></svg>',
+  book: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  dna: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/></svg>',
+  chart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/></svg>',
+  doc: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+  alert: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m10.29 3.86-8.47 14.14A2 2 0 0 0 3.53 21h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  activity: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+  eyeOff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="m1 1 22 22"/></svg>'
+};
+
+function fileTypeBadge(name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  const map = {
+    pdf: ['#DC2626', '#FEE2E2', 'PDF'],
+    docx: ['#2563EB', '#DBEAFE', 'DOC'],
+    xlsx: ['#16A34A', '#DCFCE7', 'XLS'],
+    csv: ['#0D9488', '#CCFBF1', 'CSV'],
+    tsv: ['#0D9488', '#CCFBF1', 'TSV'],
+    toml: ['#7C3AED', '#EDE9FE', 'CFG'],
+    r: ['#0284C7', '#E0F2FE', 'R'],
+    py: ['#D97706', '#FEF3C7', 'PY'],
+    png: ['#DB2777', '#FCE7F3', 'IMG']
+  };
+  const c = map[ext] || ['#475569', '#F1F5F9', 'TXT'];
+  return `<span style="width:24px;height:20px;border-radius:5px;background:${c[1]};color:${c[0]};font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${c[2]}</span>`;
+}
+
+/* Application State */
+const state = {
+  theme: 'light',
+  view: location.hash === '#overview' ? 'hub' : 'studio',
+  hubSpace: 'all',
+  hubGroup: 'all',
+  hubTime: 'all',
+  hubOnlyAlert: false,
+  hubSearch: '',
+  hubSort: 'desc',
+  groups: ['默认分组', '生信与生物研发', '产品与运营'],
+
+  leftCollapsed: false,
+  leftSearchOpen: false,
+  leftSearchQuery: '',
+  rightOpen: true,
+  rightWide: false,
+  topPaneRatio: 56,
+  wsFilter: 'all',
+  activeRightTab: 'files',
+  openPreviewTabs: [],
+  highlightFileId: null,
+  rawExpanded: { 'root-1207': true, 'sub-demo': true },
+
+  inChatSearchOpen: false,
+  inChatQuery: '',
+  incognito: false,
+  collapseAllThoughts: false,
+  activeSceneKey: null,
+
+  execPolicy: '按项目规则执行',
+  modelName: 'glm-5.3-flash',
+  thinkDepth: '高',
+  draftText: '',
+  attachments: [],
+
+  /* Core Single-Thread Answer Lock + 5-Item Collapsible Staging Queue */
+  isAnswering: false,
+  answeringPhase: '',
+  autoPublishNext: false,
+  stageCollapsed: false,
+  stagePulse: false,
+
+  activeProjectId: 'p1',
+  activeSessionId: 's1',
+
+  projects: [
+    {
+      id: 'p1',
+      name: '审稿意见拆解成修改清单',
+      group: '生信与生物研发',
+      desc: '针对二轮 SCI 审稿意见逐条拆解方法学补充实验与统计学多重检验论证清单，自动关联稿件与配置。',
+      daysAgo: 0,
+      updatedLabel: '6m',
+      owner: 'admin',
+      chats: 3,
+      tokens: '51.7k',
+      cost: '¥1.96',
+      abnormal: false,
+      archived: false,
+      mountPath: '/cloud/projects/2026-1207',
+      wsFiles: [
+        { id: 'f1', name: '审稿意见_Review_Comments.pdf', size: '1.2 MB', origin: 'upload', parsed: true, content: 'Reviewer #1:\n1. Methods section lacks justification for non-parametric Wilcoxon test vs DESeq2 shrinkage.\n2. Please provide sensitivity analysis and multiple-testing FDR control across subgroups.\nReviewer #2:\n3. Figure 3 boxplot needs exact p-values and sample n annotations.' },
+        { id: 'f2', name: '研究论文稿件_Draft_v2.docx', size: '3.4 MB', origin: 'upload', parsed: true, content: 'Manuscript Draft v2 (Section 2.4 Statistical Analysis):\nDifferential expression was evaluated across 36 paired clinical samples. Pathway enrichment was performed against KEGG & Reactome databases...' },
+        { id: 'f3', name: 'pyproject.toml', size: '213 B', origin: 'upload', parsed: true, content: '[project]\nname = "pai-omics-revision"\nversion = "0.2.0"\nrequires-python = ">=3.11"\ndependencies = ["scipy>=1.13", "statsmodels>=0.14", "seaborn>=0.13"]' },
+        { id: 'f4', name: '修改清单与应对策略.xlsx', size: '152 KB', origin: 'upload', parsed: true, isTable: true, rows: [['审稿人条款', '优先级', '分类', '应对策略', '关联图表'], ['R1-Q1 方法学文献佐证', '高', '写论证回应', '补充 Love et al. 收缩估计文献与样本分布正态性检验', 'Section 2.4'], ['R1-Q2 多重检验与敏感性分析', '高', '需补分析', '运行 BH-FDR 校正并输出剔除离群样本前后对比表', 'Table S3 / Fig 3'], ['R2-Q3 差异箱线图标注样本量', '中', '需补作图', '重绘带散点抖动与精确 q 值的交互差异箱线图', 'Figure 3B']] }
+      ],
+      rawFiles: [
+        { id: 'r1', folder: '2026-1207', name: 'README_dengys.txt', size: '78 B', content: 'Cloud mounted raw sequencing & clinical metadata directory (Read-Only).\nProject ID: 2026-1207\nOwner: dengys / admin' },
+        { id: 'r2', folder: 'demo', name: 'multi_omics_expression.xlsx', size: '1.4 MB', isTable: true, rows: [['Gene_ID', 'Control_Mean', 'Treat_Mean', 'log2FC', 'P_adj_FDR'], ['STAT3', '4.18', '9.74', '1.22', '0.00042'], ['LDHA', '6.02', '13.85', '1.20', '0.00089'], ['PKM', '7.11', '14.90', '1.07', '0.00190'], ['ACO2', '8.45', '4.12', '-1.04', '0.00310']] },
+        { id: 'r3', folder: 'demo', name: 'raw_counts_matrix.csv', size: '640 KB', content: 'gene,S01_Ctrl,S02_Ctrl,S03_Treat,S04_Treat\nSTAT3,412,389,1120,1084\nLDHA,690,715,1640,1592\nPKM,820,799,1730,1688' },
+        { id: 'r4', folder: 'demo', name: 'sample_group_design.tsv', size: '2.1 KB', content: 'sample_id\tgroup\tbatch\tRIN\nS01_Ctrl\tControl\tB1\t9.2\nS02_Ctrl\tControl\tB1\t9.0\nS03_Treat\tTreatment\tB1\t9.4\nS04_Treat\tTreatment\tB2\t8.9' }
+      ],
+      sessions: [
+        {
+          id: 's1',
+          space: 'qa',
+          folder: '未分组',
+          title: '审稿意见拆解成修改清单',
+          time: '6m',
+          showAssetCard: true,
+          stagedQueue: [
+            {
+              id: 'sq1',
+              expanded: false,
+              text: '针对 Reviewer #1 第二条关于统计学多重检验的质疑，请结合原始数据 multi_omics_expression.xlsx 计算 BH-FDR 校正前后的显著基因数量变化，并直接给我一段可贴进 Response Letter 的英文回复草稿（附带稳健性说明与文献引用占位）。',
+              refs: [{ id: 'r2', name: 'multi_omics_expression.xlsx', zone: '原始数据' }]
+            },
+            {
+              id: 'sq2',
+              expanded: false,
+              text: '把《修改清单与应对策略.xlsx》里标记为【高优先级】的两项任务拆成本周可执行的时间排期表。',
+              refs: [{ id: 'f4', name: '修改清单与应对策略.xlsx', zone: '工作区' }]
+            },
+            {
+              id: 'sq3',
+              expanded: false,
+              text: '帮我生成重绘 Figure 3B 差异检验箱线图（带精确 q 值与样本 n 标注）的 Python 脚本并存入工作区。',
+              refs: [{ id: 'f3', name: 'pyproject.toml', zone: '工作区' }]
+            }
+          ],
+          messages: [
+            {
+              id: 'm1',
+              role: 'user',
+              text: '请读取工作区关联的 4 份论文与审稿材料，帮我逐条拆解成带优先级的修改执行清单，区分哪些必须补生信统计分析、哪些可以直接写文献论证回应。',
+              refs: [
+                { id: 'f1', name: '审稿意见_Review_Comments.pdf', zone: '工作区' },
+                { id: 'f2', name: '研究论文稿件_Draft_v2.docx', zone: '工作区' }
+              ]
+            },
+            {
+              id: 'm2',
+              role: 'ai',
+              elapsed: '13秒',
+              thoughtOpen: false,
+              thought: '1. 已读取工作区《审稿意见_Review_Comments.pdf》(1.2 MB) 与《研究论文稿件_Draft_v2.docx》(3.4 MB)；\n2. 交叉核对 `pyproject.toml` 依赖环境（scipy/statsmodels 已就绪）；\n3. 按“需补分析 vs 写论证回应”进行二轮审稿风险分级。',
+              html: `<p>已完整读取工作区中的 4 份材料（含《审稿意见_Review_Comments.pdf》、《研究论文稿件_Draft_v2.docx》及 <code>pyproject.toml</code>）。为你拆解出带优先级的修改执行清单：</p>
+              <table class="ai-table">
+                <thead><tr><th>审稿条款</th><th>优先级</th><th>执行路径</th><th>具体落地方案</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>R1-Q1</strong> 非参数检验选型依据</td><td><span class="badge badge-red">高</span></td><td>写论证回应</td><td>补充小样本偏态分布 Shapiro-Wilk 检验结果与方法学文献佐证，无需重跑上游比对。</td></tr>
+                  <tr><td><strong>R1-Q2</strong> 多重检验与敏感性分析</td><td><span class="badge badge-red">高</span></td><td>需补分析</td><td>对亚组调用 <code>statsmodels</code> 执行 BH-FDR 校正，补充剔除批次 B2 样本后的敏感性对照表。</td></tr>
+                  <tr><td><strong>R2-Q3</strong> Fig 3B 差异箱线图标注</td><td><span class="badge badge-amber">中</span></td><td>需补作图</td><td>在箱线图叠加样本散点、样本量 <code>n</code> 与精确校正后 <code>q</code> 值，保持全刊字号与配色统一。</td></tr>
+                </tbody>
+              </table>
+              <p>你可以直接点击下方<strong>「待发布问题」</strong>列表中提前备好的追问，随时触发下一步计算或撰稿。</p>`,
+              tokens: '51,708',
+              model: 'glm-5.3-flash',
+              clock: '14:44'
+            }
+          ]
+        },
+        {
+          id: 's2',
+          space: 'qa',
+          folder: '未分组',
+          title: '会话 1（新会话引导页）',
+          time: '刚刚',
+          showAssetCard: false,
+          stagedQueue: [],
+          messages: []
+        },
+        {
+          id: 's3',
+          space: 'analysis',
+          folder: '分析任务',
+          title: '亚组敏感性与 FDR 批量重算流水线',
+          time: '1h',
+          showAssetCard: false,
+          stagedQueue: [],
+          messages: [
+            {
+              id: 'm31',
+              role: 'user',
+              text: '挂载原始数据 demo/multi_omics_expression.xlsx，核验核心糖酵解与免疫通路基因的 FDR 显著性。',
+              refs: [{ id: 'r2', name: 'multi_omics_expression.xlsx', zone: '原始数据' }]
+            },
+            {
+              id: 'm32',
+              role: 'ai',
+              elapsed: '9秒',
+              thoughtOpen: false,
+              thought: '只读挂载 /cloud/projects/2026-1207/demo/multi_omics_expression.xlsx -> 校验 log2FC 与 BH-FDR 阈值。',
+              html: `<p>已完成云上只读原始数据表核验：<code>STAT3</code>（log2FC = 1.22, FDR = 4.2e-4）与 <code>LDHA</code>（log2FC = 1.20, FDR = 8.9e-4）在多重校正后依然保持高度显著，可直接支撑二轮审稿回复中的核心结论。</p>`,
+              tokens: '24,190',
+              model: 'glm-5.3-flash',
+              clock: '13:50'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'p2',
+      name: 'dengys-多组学联合分析-test-2026-1207',
+      group: '生信与生物研发',
+      desc: '转录组与代谢组双组学联合通路富集分析，聚焦 TCA 循环与糖酵解重编程差异箱线图与网络构建。',
+      daysAgo: 1,
+      updatedLabel: '1d',
+      owner: 'admin',
+      chats: 2,
+      tokens: '38.4k',
+      cost: '¥1.48',
+      abnormal: false,
+      archived: false,
+      mountPath: '/cloud/projects/2026-1207',
+      wsFiles: [
+        { id: 'p2f1', name: 'pyproject.toml', size: '213 B', origin: 'upload', parsed: true, content: '[project]\nname = "multi-omics-2026"\nversion = "1.0.0"\ndependencies = ["pandas", "scipy", "matplotlib"]' }
+      ],
+      rawFiles: [
+        { id: 'p2r1', folder: '2026-1207', name: 'README_dengys.txt', size: '78 B', content: 'Mounted multi-omics project raw matrix directory (Read-Only).' }
+      ],
+      sessions: [
+        { id: 'p2s1', space: 'qa', folder: '未分组', title: '会话 1', time: '2h', showAssetCard: false, stagedQueue: [], messages: [] }
+      ]
+    },
+    {
+      id: 'p3',
+      name: '单细胞 RNA-seq 细胞亚群注释与 Marker 基因排查',
+      group: '生信与生物研发',
+      desc: '基于 Seurat V5 对肿瘤微环境 T/NK 亚群进行高分辨率重聚类，输出发表级 Marker DotPlot 气泡图。',
+      daysAgo: 3,
+      updatedLabel: '3d',
+      owner: 'admin',
+      chats: 5,
+      tokens: '82.6k',
+      cost: '¥3.12',
+      abnormal: false,
+      archived: false,
+      mountPath: '/cloud/projects/scRNA-2026',
+      wsFiles: [
+        { id: 'p3f1', name: 'seurat_dotplot_markers.R', size: '1.8 KB', origin: 'ai', parsed: true, content: 'library(Seurat)\nlibrary(ggplot2)\nDotPlot(sc_obj, features = c("CD3D","CD8A","GZMB","FOXP3","NKG7")) + theme_bw()' }
+      ],
+      rawFiles: [],
+      sessions: [
+        { id: 'p3s1', space: 'qa', folder: '未分组', title: 'T 细胞耗竭亚群 Marker 特异性核查', time: '3d', showAssetCard: false, stagedQueue: [], messages: [] }
+      ]
+    },
+    {
+      id: 'p4',
+      name: 'CRISPR-Cas9 敲除载体 sgRNA 设计与脱靶评估',
+      group: '生信与生物研发',
+      desc: '针对人源 STAT3 外显子保守区设计高特异性 sgRNA 序列，由于远程基因组索引响应超时待重试恢复。',
+      daysAgo: 0,
+      updatedLabel: '25m',
+      owner: '陈博士',
+      chats: 2,
+      tokens: '19.2k',
+      cost: '¥0.74',
+      abnormal: true,
+      archived: false,
+      mountPath: '/cloud/projects/crispr-hg38',
+      wsFiles: [
+        { id: 'p4f1', name: 'STAT3_exon_targets.tsv', size: '4.2 KB', origin: 'upload', parsed: true, content: 'sgRNA_ID\tSequence_5to3\tPAM\tMIT_Score\nsgSTAT3_1\tAGATTGCCCGGATTGTGGCC\tCGG\t94\nsgSTAT3_2\tCAGCTTGACACACGGTACCT\tGGG\t91' }
+      ],
+      rawFiles: [],
+      sessions: [
+        {
+          id: 'p4s1', space: 'qa', folder: '未分组', title: 'STAT3 外显子区脱靶评分拉取', time: '25m', showAssetCard: false, stagedQueue: [],
+          messages: [
+            { id: 'p4m1', role: 'user', text: '比对 hg38 全基因组索引，输出候选 sgRNA 的潜在错配脱靶位点分布。', refs: [] },
+            { id: 'p4m2', role: 'ai', elapsed: '中断', thoughtOpen: false, thought: '连接 hg38 Bowtie2 远程索引节点超时。', html: `<p style="color:var(--danger);font-weight:500;">远端基因组索引节点响应超时，任务已安全挂起。点击下方「重试并恢复分析」即可续跑输出脱靶评估表。</p><button class="btn-primary" style="margin-top:6px;" onclick="recoverAbnormalProject()">重试并恢复分析</button>`, tokens: '4,120', model: 'glm-5.3-flash', clock: '14:18' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'p5',
+      name: 'Q4 华东区销售数据复盘与渠道归因汇报',
+      group: '产品与运营',
+      desc: '汇总高校科研与医院转化医学双渠道签约转化率，提炼季度增长驱动因子与下季度资源投放建议。',
+      daysAgo: 6,
+      updatedLabel: '6d',
+      owner: 'admin',
+      chats: 4,
+      tokens: '34.2k',
+      cost: '¥1.40',
+      abnormal: false,
+      archived: false,
+      mountPath: '/cloud/projects/ops-q4',
+      wsFiles: [],
+      rawFiles: [],
+      sessions: [{ id: 'p5s1', space: 'qa', folder: '未分组', title: '高校与临床渠道 ROI 拆解', time: '6d', showAssetCard: false, stagedQueue: [], messages: [] }]
+    },
+    {
+      id: 'p6',
+      name: '客户端 2.0 核心需求文档梳理与评审纪要',
+      group: '产品与运营',
+      desc: '统一项目总览、双层工作区读写隔离以及单线程问答待发布队列的产品交互验收规范。',
+      daysAgo: 15,
+      updatedLabel: '15d',
+      owner: 'admin',
+      chats: 3,
+      tokens: '29.8k',
+      cost: '¥1.15',
+      abnormal: false,
+      archived: false,
+      mountPath: '/cloud/projects/prd-v2',
+      wsFiles: [],
+      rawFiles: [],
+      sessions: [{ id: 'p6s1', space: 'qa', folder: '未分组', title: '工作台交互评审纪要整理', time: '15d', showAssetCard: false, stagedQueue: [], messages: [] }]
+    }
+  ]
+};
+
+const SCENES = [
+  { key: 'topic', label: '设计课题', icon: IC.flask, prompts: ['结合多组学队列数据，帮我设计一个验证免疫微环境代谢重编程假说的课题框架与技术路线。', '评估样本量 n=36 配对临床队列在转录+代谢联合分析中的统计检验效能（Power Analysis）。', '围绕肿瘤耐药亚群筛选，列出 3 个具备高发表潜力的创新切入点与对照实验设计。'] },
+  { key: 'lit', label: '找文献和数据', icon: IC.book, prompts: ['梳理近三年 Nature / Cell 子刊中采用单细胞联合空间转录组解析肝癌微环境的代表性方法学文献。', '检索 TCGA 与 GEO 中可直接用于外部独立验证的队列编号及临床终点字段清单。', '针对审稿人质疑的非参数差异检验选型，汇总权威生物统计学文献支撑要点。'] },
+  { key: 'bio', label: '做生信分析', icon: IC.dna, prompts: ['读取工作区 pyproject.toml 与原始数据表达矩阵，执行 BH-FDR 多重检验校正并输出显著差异基因汇总表。', '对当前队列进行 PCA 批次效应诊断，评估是否需要引入 ComBat / Harmony 校正。', '编写可复现的 KEGG / GSEA 通路富集分析脚本并将结果自动存入右侧工作区。'] },
+  { key: 'plot', label: '看结果与作图', icon: IC.chart, prompts: ['生成 SCI 发表级差异检验箱线图（叠加抖动散点、样本量 n 与精确校正 q 值），输出高分辨率矢量脚本。', '将多组学核心通路基因绘制成带聚类树与显著性星号标记的复合热图。', '优化当前气泡图的色阶对比度与字号层级，确保双栏排版下最小字号清晰可读。'] },
+  { key: 'paper', label: '写论文与汇报', icon: IC.doc, prompts: ['基于工作区中的审稿意见与修改策略表，逐条起草结构严谨、语气得体的英文 Response Letter。', '将本次生信分析的核心统计指标与图表结论提炼成论文 Results 章节标准段落。', '把本周项目关键进展与待办风险整理成面向课题组组会的 5 页精简汇报提纲。'] }
+];
+
+/* Helpers */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function curProj() { return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0]; }
+function curSess() {
+  const p = curProj();
+  return p.sessions.find(s => s.id === state.activeSessionId) || p.sessions[0];
+}
+function toast(msg) {
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast-item';
+  el.innerHTML = `<span style="color:var(--primary);display:inline-flex;">${IC.spark}</span><span>${esc(msg)}</span>`;
+  root.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 2500);
+}
+function closePopover() { document.getElementById('popover-root').innerHTML = ''; }
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+function toggleTheme() {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  render();
+}
+function switchView(v) {
+  state.view = v;
+  history.replaceState(null, '', v === 'hub' ? '#overview' : '#studio');
+  closePopover();
+  render();
+}
+
+/* ================= VIEW A: PROJECT OVERVIEW RENDERER ================= */
+function renderHub() {
+  const list = state.projects.filter(p => {
+    if (state.hubSpace === 'archived' && !p.archived) return false;
+    if (state.hubSpace === 'all' && p.archived) return false;
+    if (state.hubGroup !== 'all' && p.group !== state.hubGroup) return false;
+    if (state.hubTime === 'today' && p.daysAgo > 0) return false;
+    if (state.hubTime === '7d' && p.daysAgo > 7) return false;
+    if (state.hubTime === '30d' && p.daysAgo > 30) return false;
+    if (state.hubOnlyAlert && !p.abnormal) return false;
+    if (state.hubSearch.trim()) {
+      const q = state.hubSearch.trim().toLowerCase();
+      if (!p.name.toLowerCase().includes(q) && !p.desc.toLowerCase().includes(q) && !p.group.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => state.hubSort === 'desc' ? a.daysAgo - b.daysAgo : b.daysAgo - a.daysAgo);
+
+  const activeTotal = state.projects.filter(p => !p.archived).length;
+  const archivedTotal = state.projects.filter(p => p.archived).length;
+  const heading = state.hubSpace === 'archived' ? '已归档项目' : (state.hubGroup === 'all' ? '全部项目' : state.hubGroup);
+
+  return `
+  <div class="hub-shell">
+    <header class="hub-topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="brand-logo-btn" onclick="switchView('hub')" title="PAI 研序">
+          <img src="${LOGO_URI}" alt="PAI 研序" style="height:28px;width:auto;display:block;" />
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn-ghost" onclick="switchView('studio')">返回当前对话 ${IC.chevRight}</button>
+        <button class="icon-btn" onclick="toggleTheme()" title="切换浅色/深色主题">${state.theme === 'light' ? IC.moon : IC.sun}</button>
+      </div>
+    </header>
+
+    <div class="hub-body">
+      <aside class="hub-nav">
+        <div>
+          <div class="nav-sec-title"><span>项目空间</span></div>
+          <button class="nav-item ${state.hubSpace === 'all' && state.hubGroup === 'all' ? 'active' : ''}" onclick="setHubFilter('all','all')">
+            <span class="nav-item-left">${IC.grid}<span>全部项目</span></span>
+            <span class="tabular" style="font-size:12px;">${activeTotal}</span>
+          </button>
+          <button class="nav-item ${state.hubSpace === 'archived' ? 'active' : ''}" onclick="setHubFilter('archived','all')">
+            <span class="nav-item-left">${IC.archive}<span>已归档项目</span></span>
+            <span class="tabular" style="font-size:12px;">${archivedTotal}</span>
+          </button>
+
+          <div class="nav-sec-title" style="margin-top:14px;">
+            <span>项目分组</span>
+            <button class="icon-btn" style="width:22px;height:22px;" onclick="openNewGroupModal()" title="新建分组">${IC.plus}</button>
+          </div>
+          ${state.groups.map(g => {
+            const cnt = state.projects.filter(p => !p.archived && p.group === g).length;
+            const act = state.hubSpace === 'all' && state.hubGroup === g;
+            return `<button class="nav-item ${act ? 'active' : ''}" onclick="setHubFilter('all','${esc(g)}')">
+              <span class="nav-item-left">${IC.folder}<span>${esc(g)}</span></span>
+              <span class="tabular" style="font-size:12px;">${cnt}</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div class="status-dock" style="padding:8px 4px 0;height:44px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="avatar-ad">AD</span>
+            <div style="text-align:left;line-height:1.25;">
+              <div style="font-size:12.5px;font-weight:600;">admin</div>
+              <div style="font-size:12px;color:var(--text-faint);">研发工作空间</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:2px;">
+            <button class="icon-btn" onclick="toggleTheme()" title="切换主题">${state.theme === 'light' ? IC.moon : IC.sun}</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="hub-main">
+        <div class="hub-container">
+          <div class="hub-header">
+            <div class="hub-title-row">
+              <h1 class="hub-title">${esc(heading)}</h1>
+              <span class="badge badge-neutral tabular">${list.length} 个项目</span>
+            </div>
+            <button class="btn-primary" onclick="openNewProjectModal()">${IC.plus}<span>新建项目</span></button>
+          </div>
+
+          <div class="hub-toolbar">
+            <div class="toolbar-left">
+              <div class="seg-track">
+                ${[['all','全部'],['today','今天'],['7d','近 7 天'],['30d','近 30 天']].map(([k,l]) =>
+                  `<button class="seg-btn ${state.hubTime === k ? 'active' : ''}" onclick="state.hubTime='${k}';render();">${l}</button>`
+                ).join('')}
+              </div>
+              <button class="ctrl-36 ${state.hubOnlyAlert ? 'active' : ''}" onclick="state.hubOnlyAlert=!state.hubOnlyAlert;render();">
+                ${IC.alert}<span>异常项目</span>
+              </button>
+            </div>
+            <div class="toolbar-right">
+              <div class="search-box">
+                <span style="color:var(--text-faint);display:inline-flex;">${IC.search}</span>
+                <input id="hub-search-input" type="text" placeholder="搜索项目名称或关键词..." value="${esc(state.hubSearch)}" oninput="onHubSearch(this.value)" />
+              </div>
+              <button class="ctrl-36" onclick="state.hubSort=state.hubSort==='desc'?'asc':'desc';render();">
+                <span>按时间：${state.hubSort === 'desc' ? '最新优先' : '最早优先'}</span>${IC.chevDown}
+              </button>
+            </div>
+          </div>
+
+          <div id="hub-cards-mount">${renderHubCards(list)}</div>
+        </div>
+      </main>
+    </div>
+  </div>`;
+}
+
+function renderHubCards(list) {
+  if (!list.length) {
+    return `<div style="padding:64px 20px;text-align:center;border:1px dashed var(--border-strong);border-radius:14px;color:var(--text-muted);">
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px;">当前筛选条件下暂无项目</div>
+      <div style="font-size:12.5px;">可切换时间范围或点击右上角「新建项目」开启对话</div>
+    </div>`;
+  }
+  return `<div class="card-grid">${list.map(p => `
+    <div class="proj-card" onclick="openProject('${p.id}')">
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-neutral">${IC.folder}<span>${esc(p.group)}</span></span>
+            ${p.abnormal ? `<span class="badge badge-red">${IC.alert}<span>异常</span></span>` : ''}
+            ${p.archived ? `<span class="badge badge-amber">已归档</span>` : ''}
+          </div>
+          <button class="icon-btn" style="width:28px;height:28px;" onclick="event.stopPropagation();openProjCardMenu(event,'${p.id}')" title="更多操作">${IC.dots}</button>
+        </div>
+        <h3 class="proj-card-title">${esc(p.name)}</h3>
+        <p class="proj-card-desc">${esc(p.desc)}</p>
+      </div>
+      <div class="proj-card-foot tabular">
+        <span>对话 <strong>${p.sessions.length}</strong> · 素材 <strong>${p.wsFiles.length}</strong> · ${p.tokens} tok · ${p.cost}</span>
+        <span>${esc(p.owner)} · ${esc(p.updatedLabel)}</span>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+/* ================= VIEW B: 3-COLUMN AI STUDIO RENDERER ================= */
+function renderStudio() {
+  const p = curProj();
+  const s = curSess();
+  const qaSessions = p.sessions.filter(x => x.space !== 'analysis' && (!state.leftSearchQuery || x.title.toLowerCase().includes(state.leftSearchQuery.toLowerCase())));
+  const anaSessions = p.sessions.filter(x => x.space === 'analysis' && (!state.leftSearchQuery || x.title.toLowerCase().includes(state.leftSearchQuery.toLowerCase())));
+
+  return `
+  <div class="studio-shell">
+    <!-- Left Sidebar -->
+    <aside class="st-left ${state.leftCollapsed ? 'collapsed' : ''}">
+      <div class="st-bar-48">
+        ${state.leftCollapsed ? `
+          <button class="icon-btn" style="margin:0 auto;" onclick="state.leftCollapsed=false;render();" title="展开侧边栏">${IC.sidebar}</button>
+        ` : `
+          <button class="brand-logo-btn" onclick="switchView('hub')" title="返回项目总览">
+            <img src="${LOGO_URI}" alt="PAI 研序" class="brand-logo-img" />
+          </button>
+          <button class="icon-btn" onclick="state.leftCollapsed=true;render();" title="收起侧边栏">${IC.sidebar}</button>
+        `}
+      </div>
+
+      ${state.leftCollapsed ? `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;flex:1;">
+          <button class="icon-btn" onclick="switchView('hub')" title="返回项目总览">${IC.grid}</button>
+          <button class="icon-btn active" onclick="createNewSession('qa')" title="新建会话">${IC.plus}</button>
+        </div>
+        <div class="status-dock" style="justify-content:center;">
+          <button class="icon-btn" onclick="toggleTheme()" title="切换主题">${state.theme === 'light' ? IC.moon : IC.sun}</button>
+        </div>
+      ` : `
+        <div class="proj-pill-wrap">
+          <div class="proj-pill">
+            <button class="proj-pill-btn" onclick="openProjectSwitchPopover(event)" title="切换项目或返回项目总览">
+              <span style="color:var(--primary);display:inline-flex;">${IC.folder}</span>
+              <span>${esc(p.name)}</span>
+              ${IC.chevDown}
+            </button>
+            <button class="icon-btn" style="width:26px;height:26px;" onclick="openProjectSettingsModal()" title="项目设置">${IC.settings}</button>
+          </div>
+        </div>
+
+        <div class="new-chat-row">
+          <button class="new-chat-btn" onclick="createNewSession('qa')">
+            <span style="color:var(--primary);display:inline-flex;">${IC.plus}</span><span>新建会话</span>
+          </button>
+          <button class="icon-btn ${state.leftSearchOpen ? 'active' : ''}" style="border:1px solid var(--border-hairline);background:var(--bg-elevated);height:34px;width:34px;" onclick="state.leftSearchOpen=!state.leftSearchOpen;state.leftSearchQuery='';render();" title="搜索会话">${IC.search}</button>
+        </div>
+
+        ${state.leftSearchOpen ? `
+          <div style="padding:0 10px 8px;">
+            <div class="search-box" style="width:100%;height:32px;">
+              ${IC.search}
+              <input type="text" placeholder="过滤当前项目会话..." value="${esc(state.leftSearchQuery)}" oninput="state.leftSearchQuery=this.value;render();" />
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="st-nav-scroll">
+          <div class="space-hdr">
+            <span class="space-hdr-left"><span>分析空间</span><span title="绑定独立分析流水线上下文，产出脚本自动写入右侧工作区" style="display:inline-flex;cursor:help;">${IC.info}</span></span>
+            <button class="icon-btn" style="width:22px;height:22px;" onclick="createNewSession('analysis')" title="新建分析空间任务">${IC.plus}</button>
+          </div>
+          ${anaSessions.length ? anaSessions.map(item => `
+            <div class="sess-row ${item.id === s.id ? 'active' : ''}" style="padding-left:12px;" onclick="selectSession('${item.id}')">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--success);flex-shrink:0;"></span>
+              <span class="sess-title">${esc(item.title)}</span>
+              <span class="sess-time tabular">${esc(item.time)}</span>
+              <button class="sess-more" onclick="event.stopPropagation();openSessionMenu(event,'${item.id}')">${IC.dots}</button>
+            </div>
+          `).join('') : `<div style="padding:4px 12px 10px;font-size:12px;color:var(--text-faint);">暂无分析空间，点击 + 创建</div>`}
+
+          <div class="space-hdr" style="margin-top:8px;">
+            <span class="space-hdr-left"><span>问答区</span><span title="日常科研探讨、文献审稿拆解与跨文档问答" style="display:inline-flex;cursor:help;">${IC.info}</span></span>
+          </div>
+          <div class="sess-folder">${IC.folder}<span>未分组</span><span class="tabular" style="margin-left:auto;font-size:12px;color:var(--text-faint);">${qaSessions.length}</span></div>
+          ${qaSessions.map(item => `
+            <div class="sess-row ${item.id === s.id ? 'active' : ''}" onclick="selectSession('${item.id}')">
+              <span class="sess-title">${esc(item.title)}</span>
+              <span class="sess-time tabular">${esc(item.time)}</span>
+              <button class="sess-more" onclick="event.stopPropagation();openSessionMenu(event,'${item.id}')">${IC.dots}</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="status-dock">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="avatar-ad">AD</span>
+            <span style="font-size:12.5px;font-weight:600;">admin</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <button class="icon-btn" onclick="openTelemetryModal()" title="会话算力与 Token 统计">${IC.activity}</button>
+            <button class="icon-btn" onclick="toggleTheme()" title="切换浅色/深色主题">${state.theme === 'light' ? IC.moon : IC.sun}</button>
+            <button class="icon-btn" onclick="openProjectSettingsModal()" title="工作台设置">${IC.settings}</button>
+          </div>
+        </div>
+      `}
+    </aside>
+
+    <!-- Center Conversation Stage -->
+    <section class="st-center">
+      <header class="st-bar-48" style="padding:0 16px;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <button class="chat-top-title" onclick="renameCurrentSession()" title="点击重命名会话">
+            <span class="t-txt">${esc(s.title)}</span>
+            <span style="color:var(--text-faint);display:inline-flex;">${IC.edit}</span>
+          </button>
+          <span class="badge ${s.space === 'analysis' ? 'badge-green' : 'badge-blue'}">${s.space === 'analysis' ? '分析空间' : '问答区'}</span>
+          ${state.isAnswering ? `<span class="badge badge-amber"><span class="pulse-dot"></span><span>小序回答中…</span></span>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="icon-btn ${state.inChatSearchOpen ? 'active' : ''}" onclick="state.inChatSearchOpen=!state.inChatSearchOpen;state.inChatQuery='';render();" title="会话内搜索">${IC.search}</button>
+          <button class="icon-btn ${state.incognito ? 'active' : ''}" onclick="state.incognito=!state.incognito;render();" title="无痕临时会话开关">${IC.eyeOff}</button>
+          <button class="icon-btn" onclick="exportCurrentSessionMd()" title="导出当前会话 Markdown">${IC.doc}</button>
+          <span style="width:1px;height:18px;background:var(--border-hairline);margin:0 4px;"></span>
+          <button class="btn-ghost ${state.rightOpen ? 'active' : ''}" style="height:30px;padding:0 10px;${state.rightOpen ? 'border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary);' : ''}" onclick="state.rightOpen=!state.rightOpen;render();" title="显隐右侧工作区面板">
+            ${IC.panelRight}<span>文件 (${p.wsFiles.length})</span>
+          </button>
+        </div>
+      </header>
+
+      ${state.incognito ? `<div class="incognito-bar"><span>当前处于无痕临时会话模式，对话内容不会写入长期记忆</span><button style="color:var(--primary);font-weight:600;font-size:12px;" onclick="state.incognito=false;render();">转为正式会话</button></div>` : ''}
+      ${state.inChatSearchOpen ? `
+        <div class="inchat-search-bar">
+          <div class="search-box" style="width:360px;height:28px;">
+            ${IC.search}
+            <input type="text" placeholder="搜索当前会话消息关键词..." value="${esc(state.inChatQuery)}" oninput="state.inChatQuery=this.value;render();" />
+          </div>
+          <button class="icon-btn" style="width:26px;height:26px;" onclick="state.inChatSearchOpen=false;state.inChatQuery='';render();">${IC.close}</button>
+        </div>
+      ` : ''}
+
+      <div class="chat-scroll" id="chat-scroll-box">
+        ${s.messages.length === 0 ? renderEmptyHero() : `<div class="chat-inner">${renderConversationStream(p, s)}</div>`}
+      </div>
+
+      ${renderComposerArea(p, s)}
+    </section>
+
+    <!-- Right Split-Pane File System -->
+    ${renderRightWorkspace(p)}
+  </div>`;
+}
+
+function renderEmptyHero() {
+  return `
+  <div class="empty-hero">
+    <img src="${LOGO_URI}" alt="PAI 研序" class="empty-hero-logo" />
+    <h2 class="empty-hero-title">Hi admin，有哪个分析结果想一起看看？</h2>
+    <div class="capsule-row">
+      ${SCENES.map(sc => `
+        <button class="scene-capsule ${state.activeSceneKey === sc.key ? 'active' : ''}" onclick="toggleScene('${sc.key}')">
+          <span style="color:var(--primary);display:inline-flex;">${sc.icon}</span>
+          <span>${esc(sc.label)}</span>
+        </button>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function renderConversationStream(p, s) {
+  let out = '';
+  if (s.showAssetCard && p.wsFiles.length) {
+    out += `
+    <div class="ws-overview-card">
+      <div class="ws-ov-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--primary);display:inline-flex;">${IC.folder}</span>
+          <strong style="font-size:13px;">工作区 · 已关联 ${p.wsFiles.length} 个上传素材</strong>
+          <span class="badge badge-blue tabular">${p.wsFiles.length}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn-ghost" style="height:28px;padding:0 10px;font-size:12px;" onclick="triggerLocalUpload()">${IC.plus}<span>上传文件</span></button>
+          <button class="btn-ghost" style="height:28px;padding:0 10px;font-size:12px;" onclick="state.rightOpen=true;state.activeRightTab='files';render();"><span>管理工作区</span></button>
+        </div>
+      </div>
+      <div class="ws-ov-grid">
+        ${p.wsFiles.slice(0, 4).map(f => `
+          <div class="ws-ov-item">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              ${fileTypeBadge(f.name)}
+              <div style="min-width:0;">
+                <div style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.name)}</div>
+                <div style="font-size:12px;color:var(--text-faint);display:flex;align-items:center;gap:6px;">
+                  <span class="tabular">${esc(f.size)}</span>
+                  <span style="color:var(--success);font-weight:500;">已解析</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button style="color:var(--primary);font-size:12px;font-weight:500;" onclick="previewFile('${f.id}','ws')">预览</button>
+              <span style="color:var(--border-strong);">·</span>
+              <button style="color:var(--primary);font-size:12px;font-weight:500;" onclick="attachRef('${f.id}','${esc(f.name)}','工作区')">引用</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+
+  const q = state.inChatQuery.trim().toLowerCase();
+  s.messages.forEach(m => {
+    if (q && !(m.text || '').toLowerCase().includes(q) && !(m.html || '').toLowerCase().includes(q)) return;
+    if (m.role === 'user') {
+      out += `
+      <div class="msg-user-wrap">
+        ${(m.refs && m.refs.length) ? `<div class="ref-chip-row">${m.refs.map(r =>
+          `<span class="ref-chip" onclick="locateAndPreviewRef('${r.id}','${esc(r.zone)}')" title="点击在右侧定位并预览">${r.zone === '原始数据' ? IC.db : IC.link}<span>${esc(r.zone)} · 引用 ${esc(r.name)}</span></span>`
+        ).join('')}</div>` : ''}
+        <div class="msg-user-bubble">${esc(m.text)}</div>
+      </div>`;
+    } else {
+      const showThought = m.thoughtOpen && !state.collapseAllThoughts;
+      out += `
+      <div class="msg-ai-wrap">
+        <div>
+          <button class="thought-toggle" onclick="toggleMsgThought('${m.id}')">
+            ${m.streaming ? `<span class="pulse-dot"></span><span>${esc(state.answeringPhase || '正在思考与校验数据…')}</span>` : `<span>用时 ${esc(m.elapsed || '8秒')}</span>${showThought ? IC.chevDown : IC.chevRight}`}
+          </button>
+          ${showThought ? `<div class="thought-box" style="white-space:pre-line;">${esc(m.thought)}</div>` : ''}
+        </div>
+        <div class="ai-prose">${m.html}</div>
+        ${m.streaming ? '' : `
+          <div class="ai-foot tabular">
+            <div class="ai-foot-left">
+              <button class="mini-act" onclick="copyPlainMsg('${m.id}')">${IC.copy}<span>复制</span></button>
+              <div class="ai-hover-ops">
+                <button class="mini-act" onclick="quoteFollowUp('${m.id}')"><span>引用追问</span></button>
+              </div>
+              <span style="margin-left:6px;">共消耗 ${esc(m.tokens || '28,410')} tok · ${esc(m.model || state.modelName)}</span>
+            </div>
+            <span>${esc(m.clock || '14:48')}</span>
+          </div>
+        `}
+      </div>`;
+    }
+  });
+  return out;
+}
+
+/* ================= COMPOSER + COLLAPSIBLE 5-ITEM STAGING QUEUE ================= */
+function renderComposerArea(p, s) {
+  const queue = s.stagedQueue || [];
+  const hasTray = queue.length > 0;
+  const activeScene = SCENES.find(x => x.key === state.activeSceneKey);
+
+  let trayHtml = '';
+  if (hasTray) {
+    const pips = [0,1,2,3,4].map(i => `<span class="slot-pip ${i < queue.length ? 'filled' : ''}"></span>`).join('');
+    const statusBadge = state.isAnswering
+      ? `<span class="badge badge-amber"><span class="pulse-dot"></span><span>等待当前回答完</span></span>`
+      : `<span class="badge badge-green">回答已完成 · 可随时发布</span>`;
+
+    if (state.stageCollapsed) {
+      const first = queue[0];
+      trayHtml = `
+      <div class="stage-tray ${state.stagePulse ? 'pulse' : ''}">
+        <div class="stage-head" onclick="toggleStageCollapse()" title="点击展开待发布问题列表 (Alt+Q)">
+          <div class="stage-head-left">
+            <span style="color:var(--text-muted);display:inline-flex;">${IC.chevRight}</span>
+            <strong style="font-size:12.5px;white-space:nowrap;">待发布问题</strong>
+            <div class="stage-slots">${pips}</div>
+            <span class="tabular" style="font-size:12px;color:var(--text-muted);font-weight:600;">${queue.length}/5</span>
+            <span class="stage-collapsed-preview">#1 ${esc(first.text)}${queue.length > 1 ? ` （等 ${queue.length} 条）` : ''}</span>
+          </div>
+          <div class="stage-head-right" onclick="event.stopPropagation();">
+            <button class="publish-btn ${state.isAnswering ? 'waiting' : 'ready'}" ${state.isAnswering ? 'disabled' : ''} onclick="publishStagedItem('${first.id}')">
+              ${state.isAnswering ? '等待回答完' : `发布 #1 ${IC.send}`}
+            </button>
+            <button class="btn-ghost" style="height:26px;padding:0 8px;font-size:12px;" onclick="toggleStageCollapse()">展开 (${queue.length}) ${IC.chevUp}</button>
+          </div>
+        </div>
+      </div>`;
+    } else {
+      trayHtml = `
+      <div class="stage-tray ${state.stagePulse ? 'pulse' : ''}">
+        <div class="stage-head" onclick="toggleStageCollapse()" title="点击折叠收起待发布区域 (Alt+Q)">
+          <div class="stage-head-left">
+            <span style="color:var(--text-muted);display:inline-flex;">${IC.chevDown}</span>
+            <strong style="font-size:12.5px;">待发布问题</strong>
+            <div class="stage-slots">${pips}</div>
+            <span class="tabular" style="font-size:12px;color:var(--text-muted);font-weight:600;">${queue.length}/5</span>
+            ${statusBadge}
+          </div>
+          <div class="stage-head-right" onclick="event.stopPropagation();">
+            ${queue.length < 5 ? `<button class="mini-act" style="color:var(--primary);font-weight:500;" onclick="fillDemoStagedQuestion()">+ 填入示例</button>` : ''}
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+              <input type="checkbox" ${state.autoPublishNext ? 'checked' : ''} onchange="state.autoPublishNext=this.checked;" />
+              <span>回答完自动发布</span>
+            </label>
+            <button class="mini-act" onclick="clearAllStaged()">清空</button>
+            <button class="btn-ghost" style="height:25px;padding:0 8px;font-size:12px;" onclick="toggleStageCollapse()">收起 ${IC.chevDown}</button>
+          </div>
+        </div>
+        <div class="stage-list">
+          ${queue.map((item, idx) => {
+            const isLong = item.text.length > 62 || item.text.includes('\n');
+            return `
+            <div class="stage-item">
+              <span class="stage-num tabular">#${idx + 1}</span>
+              <div class="stage-body">
+                <div class="stage-text ${item.expanded ? 'expanded' : 'clamped'}">${esc(item.text)}</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;">
+                  ${(item.refs || []).map(r => `<span class="badge badge-blue" style="height:18px;font-size:11.5px;">${esc(r.zone)} · ${esc(r.name)}</span>`).join('')}
+                  ${isLong ? `<button style="color:var(--primary);font-size:12px;" onclick="toggleStagedItemExpand('${item.id}')">${item.expanded ? '收起全文 ▴' : '展开全文 ⌄'}</button>` : ''}
+                </div>
+              </div>
+              <div class="stage-item-actions">
+                <div class="stage-hover-tools">
+                  ${idx > 0 ? `<button class="icon-btn" style="width:24px;height:24px;" onclick="moveStagedUp(${idx})" title="上移优先">${IC.chevUp}</button>` : ''}
+                  <button class="icon-btn" style="width:24px;height:24px;" onclick="pullStagedToInput('${item.id}')" title="取回输入框修改">${IC.edit}</button>
+                  <button class="icon-btn" style="width:24px;height:24px;color:var(--danger);" onclick="removeStagedItem('${item.id}')" title="移除并释放槽位">${IC.trash}</button>
+                </div>
+                <button class="publish-btn ${state.isAnswering ? 'waiting' : 'ready'}" ${state.isAnswering ? 'disabled' : ''} onclick="publishStagedItem('${item.id}')">
+                  ${state.isAnswering ? '等待回答完' : `发布 ${IC.send}`}
+                </button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+  }
+
+  const canStageMore = queue.length < 5;
+  const placeholder = state.isAnswering
+    ? `小序正在回答上一问… 你可提前输入问题按 Enter 存入待发布（当前 ${queue.length}/5）`
+    : `向小序提问...（/ 命令，支持 Alt+Enter 提前暂存待发布 [${queue.length}/5]，或从右侧工作区引用）`;
+
+  return `
+  <div class="composer-outer">
+    <div class="composer-wrap">
+      ${activeScene ? `
+        <div class="scene-suggest-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:600;color:var(--primary);">「${esc(activeScene.label)}」高频推荐指令（点击直接填入输入框）</span>
+            <button class="icon-btn" style="width:22px;height:22px;" onclick="state.activeSceneKey=null;render();">${IC.close}</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${activeScene.prompts.map(pr => `
+              <button class="pop-item" style="height:auto;padding:6px 9px;background:var(--bg-workspace);" onclick="useRecommendedPrompt('${esc(pr)}')">
+                <span style="font-size:12.5px;color:var(--text-primary);">${esc(pr)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${trayHtml}
+
+      <div class="composer-box ${hasTray ? 'has-tray' : ''}">
+        <div class="comp-ctx-bar">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span style="display:inline-flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;">
+              ${IC.folder}<span>${esc(p.name)}</span>
+            </span>
+            <span style="color:var(--border-strong);">·</span>
+            <button style="color:var(--primary);font-weight:600;font-size:12px;display:inline-flex;align-items:center;gap:3px;" onclick="toggleSessionSpace()">
+              <span>${s.space === 'analysis' ? '分析空间' : '问答区'}</span>${IC.chevDown}
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button style="font-size:12px;color:${queue.length >= 5 ? 'var(--warning)' : 'var(--text-muted)'};font-weight:500;" onclick="hasTrayOpsHint()" title="最多可提前暂存 5 条问题，AI 回答完随时发布">
+              待发布槽位 <strong class="tabular">${queue.length}/5</strong>
+            </button>
+          </div>
+        </div>
+
+        ${state.attachments.length ? `
+          <div class="comp-attach-bar">
+            <div class="attach-scroll">
+              ${state.attachments.map((a, idx) => `
+                <span class="attach-pill">
+                  <span style="color:var(--primary);display:inline-flex;">${a.zone === '原始数据' ? IC.db : IC.link}</span>
+                  <span>${esc(a.zone)} · ${esc(a.name)}</span>
+                  <button style="color:var(--text-faint);display:inline-flex;" onclick="state.attachments.splice(${idx},1);render();">${IC.close}</button>
+                </span>
+              `).join('')}
+            </div>
+            <button style="font-size:12px;color:var(--danger);white-space:nowrap;font-weight:500;" onclick="state.attachments=[];render();">共 ${state.attachments.length} 项 | 清空</button>
+          </div>
+        ` : ''}
+
+        <textarea id="main-composer-input" class="comp-textarea" placeholder="${esc(placeholder)}" oninput="state.draftText=this.value;" onkeydown="onComposerKeydown(event)">${esc(state.draftText)}</textarea>
+
+        <div class="comp-foot">
+          <div class="comp-foot-left">
+            <button class="icon-btn" style="width:28px;height:28px;border:1px solid var(--border-hairline);" onclick="openAddMaterialPopover(event)" title="上传文件或从工作区引用">${IC.plus}</button>
+            <button class="pill-ctrl" onclick="cycleExecPolicy()" title="点击切换执行审批规则">${IC.shield}<span>${esc(state.execPolicy)}</span></button>
+          </div>
+          <div class="comp-foot-right">
+            <button class="pill-ctrl" onclick="openModelPopover(event)"><span>${esc(state.modelName)} · ${esc(state.thinkDepth)}</span>${IC.chevDown}</button>
+            <button class="icon-btn" style="width:28px;height:28px;" onclick="enhanceDraftPrompt()" title="结构化增强当前提问词">${IC.spark}</button>
+            <button class="btn-ghost" style="height:28px;padding:0 10px;font-size:12px;" ${!canStageMore ? 'disabled' : ''} onclick="stageFromInput()" title="提前放入待发布列表（最多 5 条），回答完随时发布">
+              + 暂存 (${queue.length}/5)
+            </button>
+            ${state.isAnswering ? `
+              <button class="send-circle queue-mode" ${!canStageMore ? 'disabled' : ''} onclick="stageFromInput()" title="当前正在回答上一条，点击将存入待发布队列">
+                <span>存入待发</span>
+              </button>
+            ` : `
+              <button class="send-circle" onclick="sendFromInput()" title="立即发送提问 (Enter)">${IC.send}</button>
+            `}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= RIGHT SPLIT-PANE WORKSPACE RENDERER ================= */
+function renderRightWorkspace(p) {
+  const wsFiltered = p.wsFiles.filter(f => {
+    if (state.wsFilter === 'upload') return f.origin === 'upload';
+    if (state.wsFilter === 'ai') return f.origin === 'ai';
+    return true;
+  });
+  const activeTabObj = state.openPreviewTabs.find(t => t.id === state.activeRightTab);
+
+  return `
+  <aside class="st-right ${state.rightOpen ? '' : 'hidden'} ${state.rightWide ? 'wide' : ''}">
+    <div class="ws-tabs-bar">
+      <div class="ws-tabs-scroll">
+        <button class="ws-tab ${state.activeRightTab === 'files' ? 'active' : ''}" onclick="state.activeRightTab='files';render();">
+          ${IC.folder}<span>文件</span>
+        </button>
+        ${state.openPreviewTabs.map(t => `
+          <button class="ws-tab ${state.activeRightTab === t.id ? 'active' : ''}" onclick="state.activeRightTab='${t.id}';render();">
+            <span style="max-width:110px;overflow:hidden;text-overflow:ellipsis;">${esc(t.name)}</span>
+            <span onclick="event.stopPropagation();closePreviewTab('${t.id}')" style="display:inline-flex;opacity:0.7;">${IC.close}</span>
+          </button>
+        `).join('')}
+        <button class="icon-btn" style="width:26px;height:26px;" onclick="createNewWorkspaceFile()" title="在工作区新建文件">${IC.plus}</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px;flex-shrink:0;">
+        <button class="icon-btn ${state.rightWide ? 'active' : ''}" style="width:28px;height:28px;" onclick="state.rightWide=!state.rightWide;render();" title="加宽/还原面板">${IC.expand}</button>
+        <button class="icon-btn" style="width:28px;height:28px;" onclick="state.rightOpen=false;render();" title="收起工作区面板">${IC.panelRight}</button>
+      </div>
+    </div>
+
+    ${activeTabObj ? renderPreviewTabContent(activeTabObj) : `
+      <div class="ws-split-body" id="ws-split-container">
+        <!-- Upper Pane: AI Read/Write Workspace -->
+        <div class="ws-pane-top" style="height:${state.topPaneRatio}%;flex:none;" ondragover="event.preventDefault();" ondrop="onWorkspaceDrop(event)">
+          <div class="pane-hdr">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <span style="color:var(--primary);display:inline-flex;">${IC.folder}</span>
+              <strong style="font-size:13px;">工作区</strong>
+              <span class="badge badge-green" style="height:19px;">AI 可读写</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:3px;">
+              <button class="icon-btn" style="width:26px;height:26px;" onclick="createNewWorkspaceFile()" title="新建文件">${IC.plus}</button>
+              <button class="icon-btn" style="width:26px;height:26px;" onclick="triggerLocalUpload()" title="上传本地素材">${IC.upload}</button>
+            </div>
+          </div>
+          <div class="pane-subbar">
+            <div class="seg-track sm">
+              ${[['all','全部'],['upload','我上传'],['ai','AI 产出']].map(([k,l]) =>
+                `<button class="seg-btn ${state.wsFilter === k ? 'active' : ''}" onclick="state.wsFilter='${k}';render();">${l}</button>`
+              ).join('')}
+            </div>
+            <span class="tabular" style="font-size:12px;color:var(--text-faint);">共 ${wsFiltered.length} 项</span>
+          </div>
+          <div class="file-list-scroll">
+            ${wsFiltered.length ? wsFiltered.map(f => `
+              <div class="file-row ${state.highlightFileId === f.id ? 'highlight' : ''}" onclick="previewFile('${f.id}','ws')">
+                <div class="file-main">
+                  ${fileTypeBadge(f.name)}
+                  <span class="file-name" title="${esc(f.name)}">${esc(f.name)}</span>
+                </div>
+                <span class="file-meta tabular">${esc(f.size)}</span>
+                <div class="file-hover-actions" onclick="event.stopPropagation();">
+                  <button class="f-act" onclick="attachRef('${f.id}','${esc(f.name)}','工作区')">引用</button>
+                  <button class="f-act" onclick="previewFile('${f.id}','ws')">预览</button>
+                  <button class="f-act del" onclick="deleteWsFile('${f.id}')">删除</button>
+                </div>
+              </div>
+            `).join('') : `<div style="padding:24px 12px;text-align:center;font-size:12px;color:var(--text-faint);">拖拽或点击右上角上传分析素材</div>`}
+          </div>
+        </div>
+
+        <!-- Draggable Splitter (Double-click to reset 56/44) -->
+        <div class="ws-splitter" onmousedown="startSplitDrag(event)" ondblclick="state.topPaneRatio=56;render();" title="上下拖动调节高度比例（双击复位）">
+          <div class="ws-splitter-bar"></div>
+        </div>
+
+        <!-- Lower Pane: Mounted Cloud Raw Data (Read-Only) -->
+        <div class="ws-pane-bot">
+          <div class="pane-hdr">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="color:var(--primary);display:inline-flex;">${IC.db}</span>
+              <strong style="font-size:13px;">原始数据</strong>
+              <span class="badge badge-neutral" style="height:19px;">云上挂载</span>
+            </div>
+            <span class="badge badge-neutral" title="挂载的云上项目原始数据目录，AI 仅可读取与引用，禁止修改或删除">${IC.lock}<span>只读</span></span>
+          </div>
+          <div class="file-list-scroll">
+            <div class="sess-folder" onclick="state.rawExpanded['root-1207']=!state.rawExpanded['root-1207'];render();" style="cursor:pointer;">
+              ${state.rawExpanded['root-1207'] ? IC.chevDown : IC.chevRight}
+              <span style="color:var(--primary);display:inline-flex;">${IC.folder}</span>
+              <span>2026-1207</span>
+            </div>
+            ${state.rawExpanded['root-1207'] ? `
+              <div class="tree-indent">
+                ${p.rawFiles.filter(r => r.folder === '2026-1207').map(r => renderRawRow(r)).join('')}
+                <div class="sess-folder" onclick="state.rawExpanded['sub-demo']=!state.rawExpanded['sub-demo'];render();" style="cursor:pointer;">
+                  ${state.rawExpanded['sub-demo'] ? IC.chevDown : IC.chevRight}
+                  <span style="color:var(--primary);display:inline-flex;">${IC.folder}</span>
+                  <span>demo</span>
+                </div>
+                ${state.rawExpanded['sub-demo'] ? `
+                  <div class="tree-indent">
+                    ${p.rawFiles.filter(r => r.folder === 'demo').map(r => renderRawRow(r)).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `}
+  </aside>`;
+}
+
+function renderRawRow(r) {
+  return `
+  <div class="file-row ${state.highlightFileId === r.id ? 'highlight' : ''}" onclick="previewFile('${r.id}','raw')">
+    <div class="file-main">
+      ${fileTypeBadge(r.name)}
+      <span class="file-name" title="${esc(r.name)}">${esc(r.name)}</span>
+    </div>
+    <span class="file-meta tabular">${esc(r.size)}</span>
+    <div class="file-hover-actions" onclick="event.stopPropagation();">
+      <button class="f-act" onclick="attachRef('${r.id}','${esc(r.name)}','原始数据')">引用</button>
+      <button class="f-act" onclick="previewFile('${r.id}','raw')">预览</button>
+    </div>
+  </div>`;
+}
+
+function renderPreviewTabContent(tab) {
+  return `
+  <div class="preview-pane">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+      <div>
+        <div style="font-size:13px;font-weight:600;">${esc(tab.name)}</div>
+        <div style="font-size:12px;color:var(--text-faint);">${esc(tab.zone)} · ${esc(tab.size)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="btn-ghost" style="height:27px;padding:0 9px;font-size:12px;" onclick="attachRef('${tab.fileId}','${esc(tab.name)}','${esc(tab.zone)}')">${IC.link}<span>引用到对话</span></button>
+        <button class="btn-ghost" style="height:27px;padding:0 9px;font-size:12px;" onclick="openLightboxPreview('${tab.id}')">${IC.expand}<span>放大</span></button>
+      </div>
+    </div>
+    ${renderFileInnerBody(tab)}
+  </div>`;
+}
+
+function renderFileInnerBody(tab) {
+  if (tab.isTable && tab.rows) {
+    const [hdr, ...body] = tab.rows;
+    return `<div style="overflow-x:auto;"><table class="ai-table">
+      <thead><tr>${hdr.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${body.map(r => `<tr>${r.map(c => `<td class="tabular">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+  }
+  return `<pre class="code-pre" style="background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:10px;white-space:pre-wrap;">${esc(tab.content || '')}</pre>`;
+}
+
+/* ================= INTERACTION CONTROLLERS ================= */
+function setHubFilter(space, group) {
+  state.hubSpace = space;
+  state.hubGroup = group;
+  render();
+}
+function onHubSearch(val) {
+  state.hubSearch = val;
+  const mount = document.getElementById('hub-cards-mount');
+  if (mount) {
+    // Re-render cards only so search input never loses focus!
+    const list = state.projects.filter(p => {
+      if (state.hubSpace === 'archived' && !p.archived) return false;
+      if (state.hubSpace === 'all' && p.archived) return false;
+      if (state.hubGroup !== 'all' && p.group !== state.hubGroup) return false;
+      if (state.hubOnlyAlert && !p.abnormal) return false;
+      const q = val.trim().toLowerCase();
+      return !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+    });
+    mount.innerHTML = renderHubCards(list);
+  }
+}
+function openProject(pid) {
+  const p = state.projects.find(x => x.id === pid);
+  if (!p) return;
+  state.activeProjectId = pid;
+  state.activeSessionId = p.sessions[0].id;
+  switchView('studio');
+}
+function selectSession(sid) {
+  state.activeSessionId = sid;
+  state.activeSceneKey = null;
+  render();
+}
+function createNewSession(space) {
+  const p = curProj();
+  const id = 's_' + Date.now();
+  const title = space === 'analysis' ? `新建生信分析流水线 ${p.sessions.length + 1}` : `会话 ${p.sessions.length + 1}`;
+  p.sessions.unshift({ id, space, folder: '未分组', title, time: '刚刚', showAssetCard: false, stagedQueue: [], messages: [] });
+  state.activeSessionId = id;
+  render();
+}
+function toggleScene(key) {
+  state.activeSceneKey = state.activeSceneKey === key ? null : key;
+  render();
+}
+function useRecommendedPrompt(txt) {
+  state.draftText = txt;
+  state.activeSceneKey = null;
+  render();
+  const el = document.getElementById('main-composer-input');
+  if (el) el.focus();
+}
+
+/* Staging Queue & Strict Single-Thread Answering Machine */
+function toggleStageCollapse() {
+  state.stageCollapsed = !state.stageCollapsed;
+  render();
+}
+function toggleStagedItemExpand(qid) {
+  const s = curSess();
+  const item = (s.stagedQueue || []).find(x => x.id === qid);
+  if (item) { item.expanded = !item.expanded; render(); }
+}
+function stageFromInput() {
+  const s = curSess();
+  s.stagedQueue = s.stagedQueue || [];
+  if (s.stagedQueue.length >= 5) {
+    toast('待发布队列已达 5/5 条上限，请等回答完成后发布或清理槽位');
+    return;
+  }
+  const text = state.draftText.trim();
+  if (!text) {
+    toast('请先在输入框填写要提前暂存的问题');
+    return;
+  }
+  s.stagedQueue.push({
+    id: 'sq_' + Date.now(),
+    text,
+    expanded: false,
+    refs: [...state.attachments]
+  });
+  state.draftText = '';
+  state.attachments = [];
+  if (state.stageCollapsed) {
+    state.stagePulse = true;
+    setTimeout(() => { state.stagePulse = false; render(); }, 900);
+  }
+  toast(`已存入待发布队列（${s.stagedQueue.length}/5），回答完成可随时点击发布`);
+  render();
+}
+function fillDemoStagedQuestion() {
+  const s = curSess();
+  s.stagedQueue = s.stagedQueue || [];
+  if (s.stagedQueue.length >= 5) { toast('已满 5/5 条上限'); return; }
+  const samples = [
+    '核查工作区研究论文稿件 Discussion 第三段是否存在过度推断因果关系的表述，并给出审慎改写版本。',
+    '汇总原始数据 sample_group_design.tsv 各批次 RIN 值均值与标准差，生成补充材料表 Table S1。',
+    '导出本次审稿回复涉及的全部 R / Python 软件包精确版本号清单。'
+  ];
+  const pick = samples[s.stagedQueue.length % samples.length];
+  s.stagedQueue.push({ id: 'sq_' + Date.now(), text: pick, expanded: false, refs: [] });
+  toast(`已填入示例待发布问题（${s.stagedQueue.length}/5）`);
+  render();
+}
+function moveStagedUp(idx) {
+  const q = curSess().stagedQueue;
+  if (idx > 0) { const tmp = q[idx - 1]; q[idx - 1] = q[idx]; q[idx] = tmp; render(); }
+}
+function pullStagedToInput(qid) {
+  const s = curSess();
+  const idx = s.stagedQueue.findIndex(x => x.id === qid);
+  if (idx === -1) return;
+  const [item] = s.stagedQueue.splice(idx, 1);
+  state.draftText = item.text;
+  state.attachments = [...(item.refs || [])];
+  render();
+  const el = document.getElementById('main-composer-input');
+  if (el) el.focus();
+}
+function removeStagedItem(qid) {
+  const s = curSess();
+  s.stagedQueue = (s.stagedQueue || []).filter(x => x.id !== qid);
+  toast('已移除待发布问题并释放 1 个槽位');
+  render();
+}
+function clearAllStaged() {
+  curSess().stagedQueue = [];
+  toast('已清空待发布问题列表');
+  render();
+}
+function hasTrayOpsHint() {
+  if ((curSess().stagedQueue || []).length > 0) toggleStageCollapse();
+  else toast('在下方输入问题后点「+ 暂存」或按 Alt+Enter，最多可提前备好 5 条问题');
+}
+
+function onComposerKeydown(e) {
+  if (e.key === 'Enter' && e.altKey) {
+    e.preventDefault();
+    stageFromInput();
+    return;
+  }
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (state.isAnswering) stageFromInput();
+    else sendFromInput();
+  }
+}
+
+function sendFromInput() {
+  if (state.isAnswering) {
+    stageFromInput();
+    return;
+  }
+  const text = state.draftText.trim();
+  if (!text) { toast('请输入提问内容'); return; }
+  const refs = [...state.attachments];
+  state.draftText = '';
+  state.attachments = [];
+  dispatchQuestionToAI(text, refs);
+}
+
+function publishStagedItem(qid) {
+  if (state.isAnswering) {
+    toast('请等待小序当前回答完成后再发布下一条');
+    return;
+  }
+  const s = curSess();
+  const idx = (s.stagedQueue || []).findIndex(x => x.id === qid);
+  if (idx === -1) return;
+  const [item] = s.stagedQueue.splice(idx, 1);
+  dispatchQuestionToAI(item.text, item.refs || []);
+}
+
+function dispatchQuestionToAI(text, refs) {
+  const p = curProj();
+  const s = curSess();
+  state.activeSceneKey = null;
+  state.isAnswering = true;
+  state.answeringPhase = '正在读取关联工作区素材与云上只读数据…';
+
+  const now = new Date();
+  const clock = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  s.messages.push({ id: 'u_' + Date.now(), role: 'user', text, refs });
+  if (s.messages.length === 1 && s.title.startsWith('会话')) {
+    s.title = text.slice(0, 18);
+  }
+
+  const aiId = 'a_' + (Date.now() + 1);
+  const aiMsg = {
+    id: aiId,
+    role: 'ai',
+    streaming: true,
+    elapsed: '5秒',
+    thoughtOpen: false,
+    thought: `1. 已校验单线程会话上下文与引用素材（${refs.map(r => r.name).join('、') || '当前项目默认工作区'}）；\n2. 执行统计学显著性复核与结构化结论生成；\n3. 自动同步复现产物至右侧「工作区（AI 可读写）」。`,
+    html: '<p style="color:var(--text-muted);">正在准备分析结果…</p>',
+    tokens: '32,640',
+    model: state.modelName,
+    clock
+  };
+  s.messages.push(aiMsg);
+  render();
+  scrollChatBottom();
+
+  const fullBlocks = buildSmartResponseBlocks(text, p);
+  setTimeout(() => {
+    state.answeringPhase = '正在生成结构化分析结论与代码产物…';
+    aiMsg.html = fullBlocks[0];
+    render();
+    scrollChatBottom();
+  }, 1300);
+
+  setTimeout(() => {
+    aiMsg.html = fullBlocks[0] + fullBlocks[1];
+    render();
+    scrollChatBottom();
+  }, 2800);
+
+  setTimeout(() => {
+    aiMsg.html = fullBlocks.join('');
+    aiMsg.streaming = false;
+    state.isAnswering = false;
+    state.answeringPhase = '';
+
+    // Write generated artifact to AI Read/Write Workspace if relevant
+    if (/脚本|图|FDR|代码|排期|Response/i.test(text)) {
+      const genName = /图|箱线/.test(text) ? 'fig3b_diff_boxplot.py' : 'fdr_revision_response.md';
+      if (!p.wsFiles.some(f => f.name === genName)) {
+        p.wsFiles.unshift({
+          id: 'gen_' + Date.now(),
+          name: genName,
+          size: '2.4 KB',
+          origin: 'ai',
+          parsed: true,
+          content: genName.endsWith('.py')
+            ? 'import seaborn as sns\nimport matplotlib.pyplot as plt\nfrom statsmodels.stats.multitest import multipletests\n\n# SCI Figure 3B differential boxplot with exact BH-FDR q-values\nprint("Generated Figure 3B vector plot successfully.")'
+            : '## Point-by-Point Response to Reviewer #1\nAfter Benjamini-Hochberg FDR adjustment across all tested features, STAT3 (q = 0.00042) and LDHA (q = 0.00089) remained robustly significant.'
+        });
+      }
+    }
+
+    toast('小序已完成回答，你可以继续提问或随时发布待发布队列中的问题');
+    render();
+    scrollChatBottom();
+
+    if (state.autoPublishNext && (s.stagedQueue || []).length > 0) {
+      setTimeout(() => {
+        if (!state.isAnswering && (s.stagedQueue || []).length > 0) {
+          publishStagedItem(s.stagedQueue[0].id);
+        }
+      }, 650);
+    }
+  }, 4500);
+}
+
+function buildSmartResponseBlocks(qText, p) {
+  if (/FDR|多重|Response|英文/i.test(qText)) {
+    return [
+      `<p>已结合云上只读原始数据 <code>multi_omics_expression.xlsx</code> 完成 BH-FDR 多重检验复核：核心靶标 <strong>STAT3</strong>（log2FC = 1.22, <code>q = 4.2e-4</code>）与 <strong>LDHA</strong>（log2FC = 1.20, <code>q = 8.9e-4</code>）在全队列校正后依然保持高度稳健。</p>`,
+      `<div class="code-card"><div class="code-head"><span>Response_Letter_R1Q2.md（可直接贴入审稿回复信）</span><button style="color:var(--primary);font-weight:600;" onclick="navigator.clipboard&&navigator.clipboard.writeText('We performed Benjamini-Hochberg FDR correction across all subgroups (q < 0.01).');toast('已复制英文回复段落');">复制代码</button></div><pre class="code-pre">Response to Comment 1.2:
+We appreciate the reviewer's insightful suggestion. We applied Benjamini-Hochberg false discovery rate (BH-FDR) correction across all subgroup comparisons and conducted leave-one-batch-out sensitivity analyses. Key glycolytic and signaling regulators (STAT3 q = 4.2e-4; LDHA q = 8.9e-4) remained statistically robust (see revised Table S3 and Section 2.4).</pre></div>`,
+      `<p>对应的回复草稿已同步写入右侧<strong>「工作区（AI 可读写）」</strong>，可随时点击预览或导出。</p>`
+    ];
+  }
+  if (/图|箱线|脚本/i.test(qText)) {
+    return [
+      `<p>已读取 <code>pyproject.toml</code> 环境规范，为你生成带抖动散点、样本量 <code>n</code> 及精确校正 <code>q</code> 值标注的发表级差异箱线图脚本：</p>`,
+      `<div class="code-card"><div class="code-head"><span>fig3b_diff_boxplot.py</span><button style="color:var(--primary);font-weight:600;" onclick="toast('已复制绘图脚本')">复制脚本</button></div><pre class="code-pre">import seaborn as sns, matplotlib.pyplot as plt
+ax = sns.boxplot(data=df, x="group", y="expr", width=0.42, palette=["#94A3B8", "#1890FF"])
+sns.stripplot(data=df, x="group", y="expr", color="#0F172A", size=4.5, jitter=0.16, ax=ax)
+ax.set_title("STAT3 Expression (n=36, BH-FDR q = 4.2e-4)", fontsize=11)
+plt.savefig("Figure3B_revision.svg", bbox_inches="tight")</pre></div>`,
+      `<p>脚本文件 <code>fig3b_diff_boxplot.py</code> 已自动保存至右侧<strong>「工作区」</strong>列表顶部。</p>`
+    ];
+  }
+  return [
+    `<p>已针对你的问题完成跨文档核对与任务拆解：</p>`,
+    `<ul><li><strong>核心高优动作</strong>：优先锁定方法学统计假设与多重校正复现表，确保审稿二轮无硬伤；</li><li><strong>工作区联动</strong>：相关中间产物已自动归档至右侧「工作区（AI 可读写）」，原始云端挂载矩阵保持只读安全隔离。</li></ul>`,
+    `<p>如需继续推进下一项，可直接输入新问题，或点击输入框上方<strong>「待发布问题」</strong>中的任意条目立即发布。</p>`
+  ];
+}
+
+function scrollChatBottom() {
+  const el = document.getElementById('chat-scroll-box');
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+/* Workspace & File Interactions */
+function attachRef(id, name, zone) {
+  if (!state.attachments.some(a => a.id === id)) {
+    state.attachments.push({ id, name, zone });
+    toast(`已挂载引用：${zone} · ${name}`);
+    render();
+  } else {
+    toast('该文件已在当前输入框引用栏中');
+  }
+}
+function previewFile(fileId, source) {
+  const p = curProj();
+  const f = source === 'raw' ? p.rawFiles.find(x => x.id === fileId) : p.wsFiles.find(x => x.id === fileId);
+  if (!f) return;
+  state.rightOpen = true;
+  const tabId = 'tab_' + f.id;
+  if (!state.openPreviewTabs.some(t => t.id === tabId)) {
+    state.openPreviewTabs.push({
+      id: tabId,
+      fileId: f.id,
+      name: f.name,
+      size: f.size,
+      zone: source === 'raw' ? '原始数据（只读）' : '工作区（AI 可读写）',
+      content: f.content,
+      isTable: f.isTable,
+      rows: f.rows
+    });
+  }
+  state.activeRightTab = tabId;
+  render();
+}
+function closePreviewTab(tabId) {
+  state.openPreviewTabs = state.openPreviewTabs.filter(t => t.id !== tabId);
+  if (state.activeRightTab === tabId) state.activeRightTab = 'files';
+  render();
+}
+function locateAndPreviewRef(fileId, zone) {
+  state.rightOpen = true;
+  state.highlightFileId = fileId;
+  previewFile(fileId, zone === '原始数据' ? 'raw' : 'ws');
+  setTimeout(() => { state.highlightFileId = null; render(); }, 1400);
+}
+function deleteWsFile(fid) {
+  const p = curProj();
+  p.wsFiles = p.wsFiles.filter(f => f.id !== fid);
+  state.openPreviewTabs = state.openPreviewTabs.filter(t => t.fileId !== fid);
+  if (!state.openPreviewTabs.some(t => t.id === state.activeRightTab)) state.activeRightTab = 'files';
+  toast('已从工作区移除该文件');
+  render();
+}
+function triggerLocalUpload() {
+  const inp = document.getElementById('hidden-file-input');
+  inp.onchange = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const p = curProj();
+    files.forEach(file => {
+      const fid = 'up_' + Date.now() + Math.random().toString(16).slice(2, 6);
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      p.wsFiles.unshift({
+        id: fid, name: file.name, size: kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB',
+        origin: 'upload', parsed: true, content: `已上传本地文件：${file.name}\n大小：${file.size} bytes\n状态：小序工作区已解析就绪。`
+      });
+      state.attachments.push({ id: fid, name: file.name, zone: '工作区' });
+    });
+    inp.value = '';
+    toast(`已上传 ${files.length} 个文件至工作区并关联到输入框`);
+    render();
+  };
+  inp.click();
+}
+function onWorkspaceDrop(e) {
+  e.preventDefault();
+  const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+  if (!files.length) return;
+  const p = curProj();
+  files.forEach(file => {
+    p.wsFiles.unshift({
+      id: 'drop_' + Date.now(), name: file.name, size: Math.max(1, Math.round(file.size / 1024)) + ' KB',
+      origin: 'upload', parsed: true, content: `拖拽上传文件：${file.name}`
+    });
+  });
+  toast(`已拖拽导入 ${files.length} 个文件至工作区`);
+  render();
+}
+function startSplitDrag(e) {
+  e.preventDefault();
+  const box = document.getElementById('ws-split-container');
+  if (!box) return;
+  const rect = box.getBoundingClientRect();
+  function onMove(ev) {
+    const pct = ((ev.clientY - rect.top) / rect.height) * 100;
+    state.topPaneRatio = Math.min(78, Math.max(24, Math.round(pct)));
+    render();
+  }
+  function onUp() {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+  }
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+}
+
+/* Auxiliary Actions, Popovers & Modals */
+function toggleMsgThought(mid) {
+  const m = curSess().messages.find(x => x.id === mid);
+  if (m) { m.thoughtOpen = !m.thoughtOpen; render(); }
+}
+function copyPlainMsg(mid) {
+  const m = curSess().messages.find(x => x.id === mid);
+  if (!m) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = m.html || m.text || '';
+  if (navigator.clipboard) navigator.clipboard.writeText(tmp.innerText);
+  toast('已复制回答内容');
+}
+function quoteFollowUp(mid) {
+  const m = curSess().messages.find(x => x.id === mid);
+  if (!m) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = m.html || '';
+  state.draftText = `针对刚才提到的「${tmp.innerText.slice(0, 36).trim()}…」，请进一步展开说明：`;
+  render();
+  const el = document.getElementById('main-composer-input');
+  if (el) el.focus();
+}
+function cycleExecPolicy() {
+  const arr = ['按项目规则执行', '关键脚本需确认', '全自动沙箱执行'];
+  state.execPolicy = arr[(arr.indexOf(state.execPolicy) + 1) % arr.length];
+  toast(`执行规则已切换为：${state.execPolicy}`);
+  render();
+}
+function enhanceDraftPrompt() {
+  if (!state.draftText.trim()) {
+    state.draftText = '请结合工作区已上传的审稿意见与云上原始数据表达矩阵，给出满足统计学 FDR < 0.01 标准的拆解步骤与可复现脚本。';
+  } else {
+    state.draftText = `【结构化分析请求】${state.draftText.trim()}（要求：明确统计检验假设、给出精确校正 p/q 值并将产出文件存入工作区）`;
+  }
+  toast('已完成提示词结构化增强');
+  render();
+}
+function toggleSessionSpace() {
+  const s = curSess();
+  s.space = s.space === 'analysis' ? 'qa' : 'analysis';
+  toast(`已切换至「${s.space === 'analysis' ? '分析空间' : '问答区'}」模式`);
+  render();
+}
+function recoverAbnormalProject() {
+  const p = curProj();
+  p.abnormal = false;
+  const s = curSess();
+  s.messages.push({
+    id: 'rec_' + Date.now(), role: 'ai', elapsed: '6秒', thoughtOpen: false,
+    thought: '已重连 hg38 基因组镜像索引节点，完成 STAT3 候选靶点全基因组错配扫描。',
+    html: `<p>索引节点已恢复连接，完成候选 sgRNA 脱靶安全性复核：<code>sgSTAT3_1</code>（MIT 特异性评分 <strong>94</strong>，0/1/2 错配脱靶位点均为 0）可作为首选敲除载体序列。</p>`,
+    tokens: '18,920', model: state.modelName, clock: '刚刚'
+  });
+  toast('项目异常已恢复并完成分析输出');
+  render();
+}
+function exportCurrentSessionMd() {
+  const s = curSess();
+  const lines = [`# ${s.title}\n`];
+  s.messages.forEach(m => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = m.html || m.text || '';
+    lines.push(`## ${m.role === 'user' ? '提问' : '小序回答'}\n${tmp.innerText}\n`);
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${s.title}.md`;
+  a.click();
+  toast('已导出会话 Markdown 文件');
+}
+
+/* Popovers */
+function showPopoverAt(ev, innerHtml) {
+  ev.stopPropagation();
+  const r = ev.currentTarget.getBoundingClientRect();
+  const left = Math.min(window.innerWidth - 230, Math.max(10, r.left));
+  const top = r.bottom + 6 > window.innerHeight - 220 ? Math.max(12, r.top - 190) : r.bottom + 6;
+  document.getElementById('popover-root').innerHTML = `<div class="popover" style="left:${left}px;top:${top}px;" onclick="event.stopPropagation();">${innerHtml}</div>`;
+}
+function openProjectSwitchPopover(ev) {
+  showPopoverAt(ev, `
+    <button class="pop-item" style="color:var(--primary);font-weight:600;" onclick="switchView('hub')"><span>← 返回项目总览</span></button>
+    <div style="height:1px;background:var(--border-hairline);margin:4px 0;"></div>
+    ${state.projects.filter(p => !p.archived).map(p => `
+      <button class="pop-item" style="${p.id === state.activeProjectId ? 'background:var(--primary-soft);color:var(--primary);font-weight:600;' : ''}" onclick="openProject('${p.id}')">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:195px;">${esc(p.name)}</span>
+      </button>
+    `).join('')}
+  `);
+}
+function openAddMaterialPopover(ev) {
+  const p = curProj();
+  showPopoverAt(ev, `
+    <button class="pop-item" onclick="closePopover();triggerLocalUpload();"><span style="display:inline-flex;align-items:center;gap:7px;">${IC.upload}<span>上传本地文件（同步至工作区）</span></span></button>
+    ${p.wsFiles[0] ? `<button class="pop-item" onclick="closePopover();attachRef('${p.wsFiles[0].id}','${esc(p.wsFiles[0].name)}','工作区');"><span style="display:inline-flex;align-items:center;gap:7px;">${IC.folder}<span>引用工作区：${esc(p.wsFiles[0].name.slice(0,16))}</span></span></button>` : ''}
+    ${p.rawFiles[0] ? `<button class="pop-item" onclick="closePopover();attachRef('${p.rawFiles[0].id}','${esc(p.rawFiles[0].name)}','原始数据');"><span style="display:inline-flex;align-items:center;gap:7px;">${IC.db}<span>引用原始数据：${esc(p.rawFiles[0].name.slice(0,16))}</span></span></button>` : ''}
+  `);
+}
+function openModelPopover(ev) {
+  const models = ['glm-5.3-flash', 'deepseek-r1-bio', 'qwen-max-research'];
+  const depths = ['高', '中', '低'];
+  showPopoverAt(ev, `
+    <div style="padding:4px 8px;font-size:12px;color:var(--text-faint);font-weight:600;">推理模型</div>
+    ${models.map(m => `<button class="pop-item" style="${state.modelName===m?'color:var(--primary);font-weight:600;':''}" onclick="state.modelName='${m}';closePopover();render();"><span>${m}</span></button>`).join('')}
+    <div style="padding:6px 8px 4px;font-size:12px;color:var(--text-faint);font-weight:600;">思考深度</div>
+    <div class="seg-track sm" style="width:100%;display:flex;">
+      ${depths.map(d => `<button class="seg-btn ${state.thinkDepth===d?'active':''}" style="flex:1;justify-content:center;" onclick="state.thinkDepth='${d}';closePopover();render();">${d}</button>`).join('')}
+    </div>
+  `);
+}
+function openProjCardMenu(ev, pid) {
+  const p = state.projects.find(x => x.id === pid);
+  if (!p) return;
+  showPopoverAt(ev, `
+    <button class="pop-item" onclick="closePopover();openProject('${pid}')"><span>打开项目</span></button>
+    <button class="pop-item" onclick="closePopover();openRenameProjModal('${pid}')"><span>重命名</span></button>
+    <button class="pop-item" onclick="closePopover();openMoveGroupModal('${pid}')"><span>移入项目组</span></button>
+    <button class="pop-item" onclick="closePopover();p_toggleArchive('${pid}')"><span>${p.archived ? '取消归档' : '归档项目'}</span></button>
+  `);
+}
+function p_toggleArchive(pid) {
+  const p = state.projects.find(x => x.id === pid);
+  if (p) { p.archived = !p.archived; toast(p.archived ? '项目已归档' : '已移回全部项目'); render(); }
+}
+function openSessionMenu(ev, sid) {
+  showPopoverAt(ev, `
+    <button class="pop-item" onclick="closePopover();selectSession('${sid}');renameCurrentSession();"><span>重命名会话</span></button>
+    <button class="pop-item" onclick="closePopover();selectSession('${sid}');exportCurrentSessionMd();"><span>导出 Markdown</span></button>
+    <button class="pop-item danger" onclick="closePopover();deleteSession('${sid}');"><span>删除会话</span></button>
+  `);
+}
+function deleteSession(sid) {
+  const p = curProj();
+  if (p.sessions.length <= 1) { toast('至少保留一个会话'); return; }
+  p.sessions = p.sessions.filter(s => s.id !== sid);
+  state.activeSessionId = p.sessions[0].id;
+  toast('已删除会话');
+  render();
+}
+
+/* Modals */
+function openModalHtml(title, bodyHtml, onConfirmJs, wide = false) {
+  document.getElementById('modal-root').innerHTML = `
+  <div class="modal-backdrop" onclick="closeModal()">
+    <div class="modal-card ${wide ? 'wide' : ''}" onclick="event.stopPropagation();">
+      <div class="modal-hdr"><span>${esc(title)}</span><button class="icon-btn" onclick="closeModal()">${IC.close}</button></div>
+      <div class="modal-body">${bodyHtml}</div>
+      ${onConfirmJs ? `<div class="modal-ftr"><button class="btn-ghost" onclick="closeModal()">取消</button><button class="btn-primary" onclick="${onConfirmJs}">确定</button></div>` : ''}
+    </div>
+  </div>`;
+  const inp = document.querySelector('#modal-root input');
+  if (inp) setTimeout(() => inp.focus(), 30);
+}
+function openNewProjectModal() {
+  openModalHtml('新建项目', `
+    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:8px;">项目名称</label>
+    <input id="m-proj-name" class="form-input" type="text" placeholder="请输入项目名称" onkeydown="if(event.key==='Enter')confirmNewProject();" />
+    <label style="display:block;font-size:12.5px;font-weight:600;margin:14px 0 8px;">所属项目分组</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${state.groups.map((g, i) => `<button type="button" class="btn-ghost m-grp-pick" data-grp="${esc(g)}" style="${i===1?'border-color:var(--primary);color:var(--primary);background:var(--primary-soft);':''}" onclick="pickModalGroup(this)">${IC.folder}<span>${esc(g)}</span></button>`).join('')}
+    </div>
+  `, 'confirmNewProject()');
+}
+function pickModalGroup(btn) {
+  document.querySelectorAll('.m-grp-pick').forEach(b => { b.style.borderColor = ''; b.style.color = ''; b.style.background = ''; b.dataset.sel = ''; });
+  btn.style.borderColor = 'var(--primary)'; btn.style.color = 'var(--primary)'; btn.style.background = 'var(--primary-soft)'; btn.dataset.sel = '1';
+}
+function confirmNewProject() {
+  const val = (document.getElementById('m-proj-name').value || '').trim();
+  if (!val) { toast('请输入项目名称'); return; }
+  const selBtn = document.querySelector('.m-grp-pick[data-sel="1"]') || document.querySelectorAll('.m-grp-pick')[1];
+  const grp = selBtn ? selBtn.dataset.grp : '默认分组';
+  const pid = 'p_' + Date.now();
+  const sid = 's_' + Date.now();
+  state.projects.unshift({
+    id: pid, name: val, group: grp, desc: '新建科研与协同对话项目，支持右侧工作区读写与云上原始数据只读挂载。',
+    daysAgo: 0, updatedLabel: '刚刚', owner: 'admin', chats: 1, tokens: '0', cost: '¥0.00', abnormal: false, archived: false,
+    mountPath: '/cloud/projects/new-workspace', wsFiles: [], rawFiles: [],
+    sessions: [{ id: sid, space: 'qa', folder: '未分组', title: '会话 1', time: '刚刚', showAssetCard: false, stagedQueue: [], messages: [] }]
+  });
+  closeModal();
+  openProject(pid);
+  toast(`已创建项目「${val}」`);
+}
+function openNewGroupModal() {
+  openModalHtml('新建分组', `
+    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:8px;">分组名称</label>
+    <input id="m-grp-name" class="form-input" type="text" placeholder="请输入分组名称" onkeydown="if(event.key==='Enter')confirmNewGroup();" />
+  `, 'confirmNewGroup()');
+}
+function confirmNewGroup() {
+  const v = (document.getElementById('m-grp-name').value || '').trim();
+  if (!v) return;
+  if (!state.groups.includes(v)) state.groups.push(v);
+  closeModal();
+  toast(`已新建分组「${v}」`);
+  render();
+}
+function openRenameProjModal(pid) {
+  const p = state.projects.find(x => x.id === pid);
+  if (!p) return;
+  openModalHtml('重命名项目', `<input id="m-ren-proj" class="form-input" value="${esc(p.name)}" placeholder="请输入新名称" />`, `confirmRenameProj('${pid}')`);
+}
+function confirmRenameProj(pid) {
+  const p = state.projects.find(x => x.id === pid);
+  const v = (document.getElementById('m-ren-proj').value || '').trim();
+  if (p && v) { p.name = v; closeModal(); render(); toast('项目名称已更新'); }
+}
+function openMoveGroupModal(pid) {
+  const p = state.projects.find(x => x.id === pid);
+  if (!p) return;
+  openModalHtml('移入项目组', `<div style="display:flex;flex-direction:column;gap:6px;">
+    ${state.groups.map(g => `<button class="pop-item" style="border:1px solid var(--border-hairline);height:38px;${p.group===g?'background:var(--primary-soft);color:var(--primary);font-weight:600;':''}" onclick="moveProjToGrp('${pid}','${esc(g)}')"><span style="display:inline-flex;align-items:center;gap:8px;">${IC.folder}<span>${esc(g)}</span></span></button>`).join('')}
+  </div>`, '');
+}
+function moveProjToGrp(pid, g) {
+  const p = state.projects.find(x => x.id === pid);
+  if (p) { p.group = g; closeModal(); render(); toast(`已移入「${g}」`); }
+}
+function renameCurrentSession() {
+  const s = curSess();
+  openModalHtml('重命名会话', `<input id="m-ren-sess" class="form-input" value="${esc(s.title)}" placeholder="请输入会话标题" onkeydown="if(event.key==='Enter')confirmRenameSess();" />`, 'confirmRenameSess()');
+}
+function confirmRenameSess() {
+  const v = (document.getElementById('m-ren-sess').value || '').trim();
+  if (v) { curSess().title = v; closeModal(); render(); toast('会话标题已更新'); }
+}
+function createNewWorkspaceFile() {
+  openModalHtml('新建工作区文件', `
+    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;">文件名</label>
+    <input id="m-newf-name" class="form-input" placeholder="例如：analysis_notes.md 或 plot_config.toml" value="revision_notes.md" />
+    <label style="display:block;font-size:12.5px;font-weight:600;margin:12px 0 6px;">文件内容</label>
+    <textarea id="m-newf-body" class="form-input" style="height:110px;padding:10px;" placeholder="输入文件内容..."># 二轮修回核心核查备忘\n- 核对 Figure 3B 样本量标注 (n=36)\n- 补充 BH-FDR 敏感性对照表</textarea>
+  `, 'confirmNewWsFile()');
+}
+function confirmNewWsFile() {
+  const name = (document.getElementById('m-newf-name').value || '').trim();
+  const content = document.getElementById('m-newf-body').value || '';
+  if (!name) return;
+  const fid = 'nf_' + Date.now();
+  curProj().wsFiles.unshift({ id: fid, name, size: Math.max(1, content.length) + ' B', origin: 'upload', parsed: true, content });
+  closeModal();
+  previewFile(fid, 'ws');
+  toast(`已在工作区创建 ${name}`);
+}
+function openProjectSettingsModal() {
+  const p = curProj();
+  openModalHtml('项目设置', `
+    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;">项目名称</label>
+    <input id="m-ps-name" class="form-input" value="${esc(p.name)}" />
+    <label style="display:block;font-size:12.5px;font-weight:600;margin:12px 0 6px;">云上原始数据只读挂载目录</label>
+    <input class="form-input" value="${esc(p.mountPath)}" readonly style="opacity:0.75;" />
+    <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">原始数据区开启只读安全锁，AI 分析产出脚本与图表将自动写入上半区「工作区」。</div>
+  `, 'saveProjectSettings()');
+}
+function saveProjectSettings() {
+  const v = (document.getElementById('m-ps-name').value || '').trim();
+  if (v) curProj().name = v;
+  closeModal();
+  toast('项目设置已保存');
+  render();
+}
+function openTelemetryModal() {
+  const p = curProj();
+  openModalHtml('项目算力与会话用量概览', `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;" class="tabular">
+      <div style="padding:12px;border-radius:10px;background:var(--bg-workspace);border:1px solid var(--border-hairline);"><div style="font-size:12px;color:var(--text-muted);">当前项目会话</div><div style="font-size:18px;font-weight:700;margin-top:4px;">${p.sessions.length}</div></div>
+      <div style="padding:12px;border-radius:10px;background:var(--bg-workspace);border:1px solid var(--border-hairline);"><div style="font-size:12px;color:var(--text-muted);">累计消耗 Token</div><div style="font-size:18px;font-weight:700;margin-top:4px;">${p.tokens}</div></div>
+      <div style="padding:12px;border-radius:10px;background:var(--bg-workspace);border:1px solid var(--border-hairline);"><div style="font-size:12px;color:var(--text-muted);">工作区素材</div><div style="font-size:18px;font-weight:700;margin-top:4px;">${p.wsFiles.length} 份</div></div>
+    </div>
+  `, '');
+}
+function openLightboxPreview(tabId) {
+  const tab = state.openPreviewTabs.find(t => t.id === tabId);
+  if (!tab) return;
+  openModalHtml(`${tab.name} — 放大检视`, renderFileInnerBody(tab), '', true);
+}
+
+/* Global Keyboard & Click Listeners */
+window.addEventListener('click', () => closePopover());
+window.addEventListener('keydown', (e) => {
+  if (e.altKey && (e.key === 'q' || e.key === 'Q')) {
+    e.preventDefault();
+    toggleStageCollapse();
+  }
+});
+window.addEventListener('paste', (e) => {
+  if (state.view !== 'studio') return;
+  const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+  const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
+  if (imgItem) {
+    const fid = 'shot_' + Date.now();
+    const name = `粘贴截图_${new Date().toTimeString().slice(0,8).replace(/:/g,'')}.png`;
+    curProj().wsFiles.unshift({ id: fid, name, size: '186 KB', origin: 'upload', parsed: true, content: '[剪贴板粘贴图像素材，已自动同步至右侧工作区]' });
+    state.attachments.push({ id: fid, name, zone: '工作区' });
+    toast(`已粘贴截图并同步至工作区：${name}`);
+    render();
+  }
+});
+
+function render() {
+  try {
+    const app = document.getElementById('app');
+    app.innerHTML = state.view === 'hub' ? renderHub() : renderStudio();
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
